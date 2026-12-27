@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr" style="color-scheme:only light;background:#f3f6f9">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="only light" />
+<meta name="theme-color" content="#f3f6f9" />
+<meta name="google-site-verification" content="6Avpd7JI4WCGRJ4Oog9OIHw2NKKH-edtHVHRvax0Mi4" />
+<link rel="icon" type="image/png" href="logo-192.png" />
+<link rel="apple-touch-icon" href="logo-192.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Parsel Tur" />
+<meta property="og:title" content="Parsel Sorgu GeoJSON İndirme: 6 Adımda Resimli Anlatım" />
+<meta property="og:description" content="Yenilenen TKGM Parsel Sorgu'dan GeoJSON dosyası nasıl indirilir? e-Devlet girişinden İndir düğmesine kadar 6 adım, ekran görüntüleriyle." />
+<meta property="og:url" content="https://www.parseltur.com/parsel-sorgu-geojson-indirme.html" />
+<meta property="og:image" content="https://www.parseltur.com/kapak.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<title>Parsel Sorgu GeoJSON İndirme: 6 Adımda Resimli Anlatım</title>
+<link rel="canonical" href="https://www.parseltur.com/parsel-sorgu-geojson-indirme.html" />
+<meta name="description" content="Yenilenen TKGM Parsel Sorgu'dan GeoJSON dosyası nasıl indirilir? e-Devlet girişinden İndir düğmesine kadar 6 adım, ekran görüntüleriyle." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "tr", "mainEntity": [{"@type": "Question", "name": "Parsel Sorgu'dan GeoJSON indirmek ücretli mi?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. TKGM Parsel Sorgu ücretsizdir."}}, {"@type": "Question", "name": "Giriş yapmadan indirebilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Aralık 2026'daki yenilemeden sonra Parsel Sorgu'da sorgu yapmak için e-Devlet girişi zorunlu. Dosyayı da giriş yaptıktan sonra indirirsin."}}, {"@type": "Question", "name": "GeoJSON dosyasının içinde ne var?", "acceptedAnswer": {"@type": "Answer", "text": "Parselin köşe koordinatları ile il, ilçe, mahalle, ada, parsel, nitelik ve alan gibi bilgiler bulunur."}}, {"@type": "Question", "name": "GeoJSON, KML ve DXF arasındaki fark nedir?", "acceptedAnswer": {"@type": "Answer", "text": "Üçü de parselin sınırını taşır. KML genellikle Google Earth'te, DXF ise AutoCAD gibi çizim programlarında açılır. Parsel Tur yalnızca GeoJSON ile çalışır."}}, {"@type": "Question", "name": "İndirdiğim dosyayı nerede açarım?", "acceptedAnswer": {"@type": "Answer", "text": "Arsanı 3 boyutlu görmek ve tanıtım videosu yapmak için Parsel Tur'a, teknik çalışma için QGIS gibi bir harita programına yükleyebilirsin."}}, {"@type": "Question", "name": "GeoJSON dosyası resmî belge yerine geçer mi?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır, bilgi amaçlıdır. Resmî işlemlerde TKGM kayıtları esas alınır."}}]}</script>
+<style>
+  :root{
+    --bg:#f3f6f9; --card:#ffffff; --line:#e3e8ef;
+    --teal:#0d9488; --teal-d:#0f766e; --teal-soft:#e6f4f2;
+    --ink:#152230; --body:#475467; --muted:#8a97a6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;color-scheme:only light;background:#f3f6f9}
+  body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--body);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:840px;margin:0 auto;padding:0 22px}
+
+  /* Top bar */
+  header{position:sticky;top:0;z-index:20;background:rgba(243,246,249,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--ink);font-size:18px;letter-spacing:-.3px}
+  .logo .dot{width:11px;height:11px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px var(--teal-soft)}
+  .logo b{color:var(--teal)}
+  .top-cta{background:var(--teal);color:#fff;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:9px;transition:.15s}
+  .top-cta:hover{background:var(--teal-d)}
+
+  /* Hero */
+  .hero{padding:64px 0 40px;text-align:center}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--teal);background:var(--teal-soft);padding:6px 14px;border-radius:30px}
+  .hero h1{font-size:clamp(30px,6vw,48px);line-height:1.1;color:var(--ink);font-weight:800;letter-spacing:-1px;margin:20px auto 16px;max-width:16ch}
+  .hero p{font-size:17px;max-width:54ch;margin:0 auto 28px}
+  .hero .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:13px 24px;border-radius:11px;transition:.15s;cursor:pointer;border:none}
+  .btn-primary{background:var(--teal);color:#fff;box-shadow:0 8px 24px rgba(13,148,136,.28)}
+  .btn-primary:hover{background:var(--teal-d);transform:translateY(-1px)}
+  .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+  /* Section */
+  .section{padding:30px 0}
+  .sec-head{display:flex;align-items:center;gap:14px;margin:34px 0 22px}
+  .sec-head .badge{flex-shrink:0;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal-d);background:var(--teal-soft);padding:7px 13px;border-radius:8px}
+  .sec-head h2{font-size:22px;color:var(--ink);font-weight:700;letter-spacing:-.4px}
+  .sec-head .rule{flex:1;height:1px;background:var(--line)}
+
+  /* Step */
+  .step{display:flex;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:14px}
+  .step .no{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
+  .step .body h3{font-size:16.5px;color:var(--ink);font-weight:700;margin-bottom:4px}
+  .step .body p{font-size:14.5px;margin:0}
+  .step .body b{color:var(--ink)}
+
+  /* Screenshot slot */
+  .shot{display:block;width:100%;border-radius:14px;margin:10px 0 4px;border:1px solid var(--line)}
+  .shot.ph{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#fafcfd,#fafcfd 12px,#f2f6f8 12px,#f2f6f8 24px);color:var(--muted);font-size:13px;font-weight:600;border:1px dashed #cbd5e1}
+
+  /* Panel + sonuç görselleri */
+  .step .body{flex:1;min-width:0}
+  .step .body p+p{margin-top:7px}
+  .duo{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;align-items:flex-start}
+  .duo figure{margin:0;min-width:0}
+  .duo .pn{flex:0 1 290px}
+  .duo .sn{flex:1 1 320px}
+  .duo img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+  .duo figcaption{font-size:12.5px;color:#667789;margin-top:6px}
+  .nm{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:var(--teal-d);color:#fff;font-size:12px;font-weight:800;margin-right:7px;vertical-align:1px}
+
+  /* Callout */
+  .callout{background:var(--teal-soft);border:1px solid rgba(13,148,136,.25);border-radius:14px;padding:18px 22px;margin:26px 0}
+  .callout h4{color:var(--teal-d);font-size:14px;font-weight:700;margin-bottom:6px;letter-spacing:.3px}
+  .callout p{font-size:14px;margin:0;color:var(--ink)}
+
+  /* Final CTA */
+  .final{background:linear-gradient(135deg,var(--teal),var(--teal-d));border-radius:22px;padding:46px 30px;text-align:center;color:#fff;margin:40px 0}
+  .final h2{font-size:27px;font-weight:800;letter-spacing:-.5px;margin-bottom:10px}
+  .final p{color:rgba(255,255,255,.9);max-width:46ch;margin:0 auto 24px;font-size:16px}
+  .final .btn-white{background:#fff;color:var(--teal-d)}
+  .final .btn-white:hover{transform:translateY(-1px)}
+
+  /* Footer */
+  footer{border-top:1px solid var(--line);padding:30px 0 50px;margin-top:10px}
+  .who{display:flex;align-items:center;gap:14px}
+  .who .av{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--teal);flex-shrink:0;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;color:var(--teal);font-weight:800}
+  .who .nm{font-weight:700;color:var(--ink);font-size:16px}
+  .who .rl{font-size:13px;color:var(--muted)}
+  .who .web{font-size:13px;color:var(--teal-d);font-weight:600;margin-top:3px}
+  .fnote{font-size:12px;color:var(--muted);margin-top:20px;text-align:center}
+
+  @media(max-width:560px){
+    .step{padding:16px}.hero{padding:44px 0 30px}
+    .top-cta{padding:8px 13px}
+  }
+  /* Koyu mod zırhı: her koşulda açık tema */
+  @media (prefers-color-scheme: dark){
+    html,body{background:#f3f6f9 !important;color:#475467 !important}
+  }
+  /* rehber mobil */
+  @media(max-width:560px){
+    .step{display:block;padding:18px 16px}
+    .step .no{float:left;margin-right:12px}
+    .step .body h3{min-height:38px;display:flex;align-items:center;margin-bottom:8px}
+    .step .body p,.duo{clear:both}
+    .duo .pn,.duo .sn{flex:1 1 100%}
+  }
+  .faq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+  .faq h3{font-size:15.5px;color:var(--ink);margin-bottom:4px}.faq p{font-size:14.5px}
+  .step .body img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}
+  .hero h1{max-width:20ch}.tx p{margin-bottom:12px;font-size:15px}.tx a{color:var(--teal-d);font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="index.html"><span class="dot"></span>Parsel <b>Tur</b></a>
+    <a class="top-cta" href="index.html">Aracı Aç →</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Yeni Parsel Sorgu</span>
+    <h1>Parsel Sorgu'dan GeoJSON nasıl indirilir?</h1>
+    <p>Kısa cevap: e-Devlet ile giriş yap, parselini sorgula, haritada üstüne tıkla, <b>⋮ → İndirme → Geo Json → İndir</b>.</p>
+    <div class="btns">
+      <a class="btn btn-primary" href="https://parselsorgu.tkgm.gov.tr/" target="_blank" rel="noopener">TKGM Parsel Sorgu'ya Git</a>
+      <a class="btn btn-ghost" href="index.html">🚁 Dosyam hazır, aracı aç</a>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <div class="callout"><h4>NE DEĞİŞTİ?</h4><p>TKGM, Aralık 2026'da Parsel Sorgu'yu yeniledi. Artık e-Devlet girişi gerekiyor ve indirme menüsü parselin <b>Öznitelik Bilgisi</b> penceresindeki üç noktanın içinde. Aşağıdaki görüntüler yeni ekrana ait.</p></div>
+
+  <div class="sec-head"><h2>6 adımda GeoJSON indirme</h2><span class="rule"></span></div>
+
+  <div class="step"><div class="no">1</div><div class="body">
+    <h3>Parsel Sorgu'yu aç</h3>
+    <p>Tarayıcından <b>parselsorgu.tkgm.gov.tr</b> adresine gir. Hizmet ücretsizdir.</p>
+  </div></div>
+
+  <div class="step"><div class="no">2</div><div class="body">
+    <h3>e-Devlet ile giriş yap</h3>
+    <p><b>"e-Devlet Kapısı ile Giriş Yap"</b> düğmesine bas, T.C. kimlik numaran ve e-Devlet şifrenle gir. Hesabında <b>iki aşamalı giriş</b> açık olmalı; telefonuna gelen doğrulamayı da onayla.</p>
+    <p>İlk girişte çıkan <b>Kullanım Koşulları</b>nı okuyup kabul et.</p>
+  </div></div>
+
+  <div class="step"><div class="no">3</div><div class="body">
+    <h3>Parselini sorgula</h3>
+    <p>Soldaki <b>"İdari Birim Sorgulama"</b> panelinde <b>il</b>, <b>ilçe</b> ve <b>mahalle</b> seç. <b>Ada No</b> ve <b>Parsel No</b> yaz, <b>"Sorgula"</b>ya bas. Ada numarası yoksa o kutuyu boş bırak.</p>
+    <img src="parsel-sorgu-sorgula.jpg" alt="Parsel Sorgu İdari Birim Sorgulama paneli: il, ilçe, mahalle, ada no, parsel no ve Sorgula düğmesi" width="900" height="420" loading="lazy" style="display:block;width:100%;height:auto;margin-top:14px;border-radius:12px;border:1px solid #dbe7e8">
+  </div></div>
+
+  <div class="step"><div class="no">4</div><div class="body">
+    <h3>Haritada parselin üstüne tıkla</h3>
+    <p>Parsel haritada kırmızı çizgiyle işaretlenir. <b>Üstüne tıkla</b>; <b>"Öznitelik Bilgisi"</b> penceresi açılır.</p>
+    <img src="parsel-sorgu-oznitelik.jpg" alt="Haritada kırmızı çizgiyle işaretlenmiş parsel" width="1000" height="500" loading="lazy" style="display:block;width:100%;height:auto;margin-top:14px;border-radius:12px;border:1px solid #dbe7e8">
+  </div></div>
+
+  <div class="step"><div class="no">5</div><div class="body">
+    <h3>Üç noktadan "İndirme"ye gir</h3>
+    <p><span class="nm">1</span>Öznitelik Bilgisi penceresinin sol üstündeki <b>üç noktaya (⋮)</b> tıkla.</p>
+    <p><span class="nm">2</span>Açılan menüden <b>"İndirme"</b>yi seç.</p>
+    <img src="parsel-sorgu-indirme.jpg" alt="Öznitelik Bilgisi penceresinde üç nokta menüsü ve İndirme seçeneği" width="800" height="545" loading="lazy" style="display:block;width:100%;height:auto;margin-top:14px;border-radius:12px;border:1px solid #dbe7e8">
+  </div></div>
+
+  <div class="step"><div class="no">6</div><div class="body">
+    <h3>"Geo Json"u seçip indir</h3>
+    <p><span class="nm">3</span>Listeden <b>"Geo Json"</b>u işaretle.</p>
+    <p><span class="nm">4</span>Yeşil <b>"İndir"</b> düğmesine bas. Dosya genelde <b>İndirilenler</b> klasörüne iner; adı <b>.geojson</b> veya <b>.json</b> ile biter.</p>
+    <img src="parsel-sorgu-geojson.jpg" alt="İndirme penceresinde Geo Json seçeneği ve İndir düğmesi" width="800" height="550" loading="lazy" style="display:block;width:100%;height:auto;margin-top:14px;border-radius:12px;border:1px solid #dbe7e8">
+  </div></div>
+
+  <div class="sec-head"><h2>Dosyayı ne yapacaksın?</h2><span class="rule"></span></div>
+
+  <div class="tx">
+    <p>Dosyayı <a href="index.html">Parsel Tur</a>'a yüklersen parselin uydu haritasında 3 boyutlu açılır; ilan ve Instagram için ücretsiz drone tarzı bir tanıtım videosu ile kapak görseli hazırlanır. GeoJSON dosyan yalnızca tarayıcında işlenir, sunucuya gönderilmez.</p>
+    <p>Başlık, metrekare ve iletişim bilgisi eklemek için: <a href="nasil-yapilir.html">Arsa drone videosu nasıl yapılır?</a></p>
+  </div>
+
+  <div class="sec-head"><h2>Sık sorulanlar</h2><span class="rule"></span></div>
+
+  <div class="faq"><h3>Parsel Sorgu'dan GeoJSON indirmek ücretli mi?</h3><p>Hayır. TKGM Parsel Sorgu ücretsizdir.</p></div>
+  <div class="faq"><h3>Giriş yapmadan indirebilir miyim?</h3><p>Aralık 2026'daki yenilemeden sonra Parsel Sorgu'da sorgu yapmak için e-Devlet girişi zorunlu. Dosyayı da giriş yaptıktan sonra indirirsin.</p></div>
+  <div class="faq"><h3>GeoJSON dosyasının içinde ne var?</h3><p>Parselin köşe koordinatları ile il, ilçe, mahalle, ada, parsel, nitelik ve alan gibi bilgiler bulunur.</p></div>
+  <div class="faq"><h3>GeoJSON, KML ve DXF arasındaki fark nedir?</h3><p>Üçü de parselin sınırını taşır. KML genellikle Google Earth'te, DXF ise AutoCAD gibi çizim programlarında açılır. Parsel Tur yalnızca GeoJSON ile çalışır.</p></div>
+  <div class="faq"><h3>İndirdiğim dosyayı nerede açarım?</h3><p>Arsanı 3 boyutlu görmek ve tanıtım videosu yapmak için Parsel Tur'a, teknik çalışma için QGIS gibi bir harita programına yükleyebilirsin.</p></div>
+  <div class="faq"><h3>GeoJSON dosyası resmî belge yerine geçer mi?</h3><p>Hayır, bilgi amaçlıdır. Resmî işlemlerde TKGM kayıtları esas alınır.</p></div>
+
+  <div class="final">
+    <h2>Dosyan hazırsa videoya geç</h2>
+    <p>GeoJSON dosyanı yükle, arsanın drone turu videosu tarayıcında hazırlansın.</p>
+    <a class="btn btn-white" href="index.html">🚁 Aracı Aç</a>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="fnote">Parsel Tur · parseltur.com — Tüm hakları saklıdır © 2026 Armağan Kocabaş<br>Diğer ücretsiz araçlar: <a href="https://ilanfotosu.com" target="_blank" rel="noopener">ilanfotosu.com</a> · <a href="https://3dkatplan.com" target="_blank" rel="noopener">3dkatplan.com</a> · <a href="https://gunesalirmi.com" target="_blank" rel="noopener">gunesalirmi.com</a><br><a href="https://armagankocabas.com" target="_blank" rel="noopener">armagankocabas.com</a><br>Parsel Tur bağımsız bir araçtır; TKGM veya herhangi bir resmi kurumla bağlantılı değildir. Parsel verileri, kullanıcı tarafından TKGM Parsel Sorgu'dan indirilir.</p>
+  </div>
+</footer>
+
+</body>
+</html>

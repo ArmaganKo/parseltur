@@ -5,20 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="color-scheme" content="only light" />
 <meta name="google-site-verification" content="6Avpd7JI4WCGRJ4Oog9OIHw2NKKH-edtHVHRvax0Mi4" />
-<meta name="description" content="Parselini 3 boyutlu görüntüle, drone turu videosunu otomatik oluştur ve paylaş. Arsa ve arazi satışını hızlandır." />
+<meta name="description" content="Arsa ve tarla için ücretsiz 3D drone videosu yap. TKGM Parsel Sorgu'dan indirdiğin GeoJSON dosyasını yükle, videon ve kapak görselin tarayıcıda hazırlansın." />
 <link rel="icon" type="image/png" href="logo-192.png" />
 <link rel="apple-touch-icon" href="logo-192.png" />
 <link rel="canonical" href="https://www.parseltur.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Parsel Tur" />
-<meta property="og:title" content="Parsel Tur — Arsanı 3D drone videosuna çevir" />
+<meta property="og:title" content="Ücretsiz Arsa Drone Videosu Yap · Parsel Tur" />
 <meta property="og:description" content="Parselini 3 boyutlu görüntüle, drone turu videosunu otomatik oluştur ve paylaş." />
 <meta property="og:url" content="https://www.parseltur.com/" />
 <meta property="og:image" content="https://www.parseltur.com/kapak.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
-<title>Parsel Tur · Arsanı 3D Drone Videosuna Çevir</title>
+<title>Ücretsiz Arsa Drone Videosu Yap · Parsel Tur</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Parsel Tur","url":"https://www.parseltur.com/","description":"TKGM Parsel Sorgu'dan indirilen GeoJSON dosyasını 3 boyutlu arsa ve tarla tanıtım videosuna çeviren ücretsiz araç.","applicationCategory":"MultimediaApplication","operatingSystem":"Web","browserRequirements":"JavaScript ve WebGL","inLanguage":"tr","image":"https://www.parseltur.com/kapak.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}
+</script>
 
 <!-- Bağlantı ön-ısıtması (daha hızlı açılış) -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -73,7 +76,7 @@
   .brand{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
   .brand .name{font-size:17px;font-weight:700;letter-spacing:.3px}
   .brand .name b{color:var(--gold)}
-  .brand .sub{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:1.5px;text-transform:uppercase}
+  .brand .sub{font-weight:500;font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:1.5px;text-transform:uppercase}
   .scroll{overflow-y:auto;padding:16px 20px 28px;flex:1}
   .scroll::-webkit-scrollbar{width:7px}
   .scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
@@ -155,7 +158,7 @@
       <img class="brand-av" src="logo.png" alt="Parsel Tur logosu" />
       <div>
         <div class="name">Parsel <b>Tur</b></div>
-        <div class="sub">GeoJSON dosyanı yükle, görünümü seç, videonu indir.</div>
+        <h1 class="sub">Arsanı ücretsiz 3D drone videosuna çevir</h1>
       </div>
     </a>
   </div>
@@ -169,7 +172,7 @@
       <button class="btn primary" id="loadFile">📁 GeoJSON Dosyası Seç</button>
       <input type="file" id="fileInput" accept=".geojson,.json" multiple hidden />
       <button class="btn ghost" id="demoBtn" style="margin-top:8px">▶ Örnek Parseli Göster</button>
-      <p class="hint">TKGM <a href="https://parselsorgu.tkgm.gov.tr/" target="_blank" rel="noopener">Parsel Sorgu</a>'ya e-Devlet ile girip GeoJSON indirin, buraya yükleyin. Dosyayı sayfaya <b>sürükleyip bırakabilirsiniz</b>.</p>
+      <p class="hint">TKGM <a href="https://parselsorgu.tkgm.gov.tr/" target="_blank" rel="noopener">Parsel Sorgu</a>'ya e-Devlet ile girip GeoJSON indirin, buraya yükleyin (<a href="parsel-sorgu-geojson-indirme.html" target="_blank">resimli anlatım</a>). Dosyayı sayfaya <b>sürükleyip bırakabilirsiniz</b>.</p>
       <p class="trust">🔒 GeoJSON dosyanız yalnızca tarayıcınızda işlenir, sunucuya gönderilmez.</p>
       <div class="area-out" id="areaOut" style="display:none">Parsel alanı: <b id="areaOutVal">—</b></div>
     </div>
@@ -201,6 +204,7 @@
     <!-- ADIM 3 -->
     <div class="step-card">
       <div class="step-head"><span class="step-no">3</span> Videoyu oluştur</div>
+      <label class="switch" style="margin:0 0 10px"><input type="checkbox" id="markChk" checked /> <span>Videoya ve kapağa küçük “parseltur.com” yaz</span></label>
       <button class="btn primary big" id="recordBtn">🎬 Drone Videosunu Oluştur</button>
       <button class="btn ghost small" id="orbitBtn" style="margin-top:8px">👁 Önizleme</button>
     </div>
@@ -378,7 +382,7 @@
       </div>
     </details>
 
-    <p class="copyr">Parsel Tur bağımsız bir araçtır; TKGM, Çevre ve Şehircilik Bakanlığı veya herhangi bir resmi kurumla bağlantılı/yetkili değildir. Yüklenen veriler kullanıcıya aittir ve kullanımından kullanıcı sorumludur. Buradaki 3 boyutlu görüntüler ve videolar yalnızca tanıtım ve bilgilendirme amaçlıdır; resmi ölçü, sınır, alan veya belge niteliği taşımaz. Resmi ve bağlayıcı bilgi için TKGM esastır.<br><a href="gizlilik.html" style="color:var(--gold-soft)">Gizlilik &amp; KVKK</a> · Parsel Tur · parseltur.com<br>Diğer ücretsiz araçlar: <a href="https://ilanfotosu.com" target="_blank" rel="noopener" style="color:var(--gold-soft)">ilanfotosu.com</a> · <a href="https://3dkatplan.com" target="_blank" rel="noopener" style="color:var(--gold-soft)">3dkatplan.com</a> · <a href="https://gunesalirmi.com" target="_blank" rel="noopener" style="color:var(--gold-soft)">gunesalirmi.com</a><br><a href="https://armagankocabas.com" target="_blank" rel="noopener" style="color:var(--gold-soft)">armagankocabas.com</a><br>Tüm hakları saklıdır © 2026 Armağan Kocabaş · Parsel Tur</p>
+    <p class="copyr">Parsel Tur bağımsız bir araçtır; TKGM, Çevre ve Şehircilik Bakanlığı veya herhangi bir resmi kurumla bağlantılı/yetkili değildir. Yüklenen veriler kullanıcıya aittir ve kullanımından kullanıcı sorumludur. Buradaki 3 boyutlu görüntüler ve videolar yalnızca tanıtım ve bilgilendirme amaçlıdır; resmi ölçü, sınır, alan veya belge niteliği taşımaz. Resmi ve bağlayıcı bilgi için TKGM esastır.<br><a href="nasil-yapilir.html" style="color:var(--gold-soft)">Nasıl yapılır?</a> · <a href="parsel-sorgu-geojson-indirme.html" style="color:var(--gold-soft)">Parsel Sorgu'dan GeoJSON indirme</a> · <a href="gizlilik.html" style="color:var(--gold-soft)">Gizlilik &amp; KVKK</a> · Parsel Tur · parseltur.com<br>Diğer ücretsiz araçlar: <a href="https://ilanfotosu.com" target="_blank" rel="noopener" style="color:var(--gold-soft)">ilanfotosu.com</a> · <a href="https://3dkatplan.com" target="_blank" rel="noopener" style="color:var(--gold-soft)">3dkatplan.com</a> · <a href="https://gunesalirmi.com" target="_blank" rel="noopener" style="color:var(--gold-soft)">gunesalirmi.com</a><br><a href="https://armagankocabas.com" target="_blank" rel="noopener" style="color:var(--gold-soft)">armagankocabas.com</a><br>Tüm hakları saklıdır © 2026 Armağan Kocabaş · Parsel Tur</p>
   </div>
 </aside>
 
@@ -1295,8 +1299,36 @@ function drawOverlay(ctx,w,h){
   try{ br = drawBanner(ctx,w,h,occ); }catch(e){}
   const cl = contactLayout(ctx,w,h,br);
   if(cl) occ.push({x:cl.x,y:cl.y,w:cl.boxW,h:cl.boxH});
+  const mk = markLayout(ctx,w,h,cl); if(mk) occ.push(mk);
   drawLabelsWithCard(ctx,w,h,proj,occ,br);
   drawContactCard(ctx,cl,h);
+  drawMark(ctx,mk);
+}
+
+/* ---------- İsteğe bağlı küçük "parseltur.com" yazısı ----------
+   Danışman kartının karşı köşesinde durur; sığmazsa kartın üstüne çıkar.
+   Dikeyde Instagram alt yazılarının örtmemesi için biraz yukarıdadır. */
+const markChk=document.getElementById('markChk'), MARK_KEY='pt_site_yazisi';
+try{ markChk.checked = localStorage.getItem(MARK_KEY)!=='0'; }catch(e){}
+markChk.addEventListener('change',()=>{ try{ localStorage.setItem(MARK_KEY, markChk.checked?'1':'0'); }catch(e){} refreshCover(); });
+function markBox(ctx,u){
+  const fs=Math.max(Math.round(u*.026),11), font=`600 ${fs}px "Segoe UI",system-ui,sans-serif`;
+  ctx.font=font; return {fs,font,w:Math.round(ctx.measureText('parseltur.com').width+fs*1.3),h:Math.round(fs*1.8)};
+}
+function markLayout(ctx,w,h,cl){
+  if(!markChk.checked) return null;
+  const u=Math.min(w,h), m=markBox(ctx,u), mg=Math.round(u*.03), tall=h>w*1.15;
+  const left = tall ? !(cl && !cl.top && ovCorner.value==='br') : !!(cl && ovCorner.value==='br');
+  m.x = left ? mg : w-mg-m.w;
+  m.y = tall ? Math.round(h*.83)-m.h : h-mg-m.h;
+  if(cl && !cl.top && _boxOverlap({x:m.x-mg/2,y:m.y-mg/2,w:m.w+mg,h:m.h+mg},{x:cl.x,y:cl.y,w:cl.boxW,h:cl.boxH})) m.y=cl.y-m.h-Math.round(mg*.5);
+  m.left=left||tall; return m;
+}
+function drawMark(ctx,m){
+  if(!m) return;
+  ctx.save(); roundRect(ctx,m.x,m.y,m.w,m.h,m.h/2); ctx.fillStyle='rgba(6,58,53,.55)'; ctx.fill();
+  ctx.font=m.font; ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('parseltur.com',m.x+m.w/2,m.y+m.h/2+m.fs*.04); ctx.restore();
 }
 
 // Kartın yeri ve ölçüsü (dört köşe; uzun isimde kart kadraja sığacak kadar küçülür)
@@ -1489,6 +1521,7 @@ function drawCover(){
     x.font=font(600,Math.round(u*.045)); x.fillStyle='#fff'; x.fillText(place,mx,y,w-mx*2);
   }
   // Danışman kartı: videodaki seçim açıksa, altta ve daha büyük
+  let kart=null;
   const name=(ovName.value||'').trim(), phone=(ovPhone.value||'').trim(), pic=!!(ovImgEl&&ovImgReady);
   if(ovToggle.checked && (name||phone||pic)){
     let k=1, m;
@@ -1496,13 +1529,18 @@ function drawCover(){
       x.font=font(700,f); const a=name?x.measureText(name).width:0; x.font=font(600,f2); const b=phone?x.measureText(phone).width:0;
       const th=(name?f:0)+(phone?f2:0)+(name&&phone?Math.round(f*.35):0); return {f,f2,pd,av,gp,th,bw:pd*2+av+gp+Math.max(a,b),bh:pd*2+Math.max(av,th)}; };
     m=calc(); if(m.bw>w-mx*2){ k=(w-mx*2)/m.bw*.98; m=calc(); }
-    const cy=Math.round((tall?h*.865:h-u*.07)-m.bh), tc=textOn(ovBg.value);
+    const cy=Math.round((tall?h*.865:h-u*.07)-m.bh), tc=textOn(ovBg.value); kart={x:mx,y:cy,w:m.bw,h:m.bh};
     roundRect(x,mx,cy,m.bw,m.bh,Math.round(u*.022)); x.fillStyle=ovBg.value; x.fill();
     if(pic){ const R=m.av/2, ax=mx+m.pd, ay=cy+(m.bh-m.av)/2; x.save(); x.beginPath(); x.arc(ax+R,ay+R,R,0,Math.PI*2); x.clip(); x.drawImage(ovImgEl,ax,ay,m.av,m.av); x.restore();
       x.beginPath(); x.arc(ax+R,ay+R,R,0,Math.PI*2); x.lineWidth=Math.max(3,u*.004); x.strokeStyle=tc; x.stroke(); }
     const tx=mx+m.pd+m.av+m.gp; let ty=cy+(m.bh-m.th)/2; x.fillStyle=tc; x.textBaseline='top';
     if(name){ x.font=font(700,m.f); x.fillText(name,tx,ty-m.f*.08); ty+=m.f+(phone?Math.round(m.f*.35):0); }
     if(phone){ x.font=font(600,m.f2); x.fillText(phone,tx,ty-m.f2*.08); }
+  }
+  if(markChk.checked){
+    const k=markBox(x,u); k.x=tall?mx:w-mx-k.w; k.y=Math.round((tall?h*.865:h-u*.07)-k.h);
+    if(kart && _boxOverlap({x:k.x-u*.02,y:k.y,w:k.w,h:k.h},kart)) k.y=kart.y-k.h-Math.round(u*.018);
+    drawMark(x,k);
   }
   if(coverBase.esri){ x.font=font(600,Math.round(u*.018)); x.textAlign='right'; x.textBaseline='bottom'; x.fillStyle='rgba(255,255,255,.85)'; x.fillText('Görüntü © Esri',w-u*.025,h-u*.02); x.textAlign='left'; }
   return c;
@@ -2863,7 +2901,9 @@ function drawInfoCard(ctx,w,h,bannerRect){
   if(bannerRect) top = Math.max(top, Math.round(bannerRect.y + bannerRect.h + u*0.025));
   const cl = contactLayout(ctx,w,h,bannerRect);
   if(cl && cl.top) top = Math.max(top, Math.round(cl.y + cl.boxH + u*0.025));
-  const bottomRes = (cl && !cl.top) ? Math.round(h - cl.y + u*0.025) : Math.round(u*0.045);
+  let bottomRes = (cl && !cl.top) ? Math.round(h - cl.y + u*0.025) : Math.round(u*0.045);
+  const mk = recordingActive ? markLayout(ctx,w,h,cl) : null;
+  if(mk && (mk.left || w <= h*1.15)) bottomRes = Math.max(bottomRes, Math.round(h - mk.y + u*0.02));
   const availH = h - top - bottomRes, availW = w - u*0.09;
   const layout = (fs)=>{
     const fsT = fs*1.2, fsS = fs*0.72, rh = fs*1.62, pad = fs*1.0, gap = fs*1.4;
