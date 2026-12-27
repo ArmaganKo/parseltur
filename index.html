@@ -8,6 +8,7 @@
 <meta name="description" content="Parselini 3 boyutlu görüntüle, drone turu videosunu otomatik oluştur ve paylaş. Arsa ve arazi satışını hızlandır." />
 <link rel="icon" type="image/png" href="logo-192.png" />
 <link rel="apple-touch-icon" href="logo-192.png" />
+<link rel="canonical" href="https://www.parseltur.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Parsel Tur" />
 <meta property="og:title" content="Parsel Tur — Arsanı 3D drone videosuna çevir" />
@@ -22,8 +23,8 @@
 <!-- Bağlantı ön-ısıtması (daha hızlı açılış) -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
-<link rel="preconnect" href="https://elevation-tiles-prod.s3.amazonaws.com" crossorigin />
-<link rel="dns-prefetch" href="https://server.arcgisonline.com" />
+<link rel="preconnect" href="https://s3.amazonaws.com" crossorigin />
+<link rel="dns-prefetch" href="https://clarity.maptiles.arcgis.com" />
 
 <!-- MapLibre & Turf -->
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
@@ -101,7 +102,7 @@
   .hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
   .hint a{color:var(--gold-soft)}
   .switch{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--txt);cursor:pointer;margin:8px 0}
-  .switch input{accent-color:var(--gold);width:16px;height:16px}
+  .switch input{accent-color:var(--gold);width:16px;height:16px;flex-shrink:0}
 
   /* Toggle button */
   #toggle{position:absolute;top:14px;left:344px;z-index:6;background:var(--panel);border:1px solid var(--line);color:var(--gold);width:40px;height:40px;border-radius:9px;cursor:pointer;font-size:18px;transition:left .25s ease; opacity: 0;}
@@ -141,6 +142,8 @@
 
 <div class="badge">Parsel Tur · 3D</div>
 <div id="recBadge">● Kaydediliyor…</div>
+<button id="recCancel" type="button">✕ İptal et</button>
+<div id="dropZone"><div>📂 GeoJSON dosyasını buraya bırak</div></div>
 <div id="mapInfo"><span id="miLabel">—</span><span class="sep"></span><b id="miArea">—</b><span class="sep"></span><span id="miFmt">16:9</span><span class="sep"></span><span id="miDur">57 sn</span></div>
 <div id="ovPreview" class="bl"><img id="ovPreviewImg" alt="" /><div class="txt"><span class="nm" id="ovPreviewName"></span><span class="ph" id="ovPreviewPhone"></span></div></div>
 
@@ -156,7 +159,7 @@
   </div>
   <div class="scroll">
 
-    <button class="btn ghost small" id="helpBtn">❓ Nasıl kullanılır?</button>
+    <button class="btn ghost small" id="helpBtn" style="margin-bottom:12px">❓ Nasıl kullanılır?</button>
 
     <!-- ADIM 1 -->
     <div class="step-card">
@@ -164,7 +167,7 @@
       <button class="btn primary" id="loadFile">📁 GeoJSON Dosyası Seç</button>
       <input type="file" id="fileInput" accept=".geojson,.json" multiple hidden />
       <button class="btn ghost" id="demoBtn" style="margin-top:8px">▶ Örnek Parseli Göster</button>
-      <p class="hint">TKGM <a href="https://parselsorgu.tkgm.gov.tr/" target="_blank" rel="noopener">Parsel Sorgu</a>'dan GeoJSON indirip buraya yükleyin.</p>
+      <p class="hint">TKGM <a href="https://parselsorgu.tkgm.gov.tr/" target="_blank" rel="noopener">Parsel Sorgu</a>'ya e-Devlet ile girip GeoJSON indirin, buraya yükleyin. Dosyayı sayfaya <b>sürükleyip bırakabilirsiniz</b>.</p>
       <p class="trust">🔒 GeoJSON dosyanız yalnızca tarayıcınızda işlenir, sunucuya gönderilmez.</p>
       <div class="area-out" id="areaOut" style="display:none">Parsel alanı: <b id="areaOutVal">—</b></div>
     </div>
@@ -203,7 +206,10 @@
     <!-- SONUÇ -->
     <div class="result-box" id="resultBox" style="display:none">
       <div class="result-title">✅ Videonuz hazır</div>
-      <p class="hint" style="margin-top:2px">Dosya bilgisayarınıza indirildi.</p>
+      <p class="hint" style="margin-top:2px">Dosya cihazınıza indirildi. İnmediyse aşağıdan tekrar indirin.</p>
+      <video id="resultVideo" controls playsinline muted></video>
+      <button class="btn primary" id="dlAgainBtn" style="margin-top:8px">⬇ Tekrar indir</button>
+      <button class="btn ghost" id="shareBtn" style="margin-top:8px;display:none">📤 Paylaş (WhatsApp, Instagram…)</button>
       <button class="btn ghost" id="againBtn" style="margin-top:8px">🔄 Yeni video oluştur</button>
       <button class="btn ghost small" id="leadBtn" style="margin-top:8px">Profesyonel destek alın</button>
     </div>
@@ -227,6 +233,8 @@
         <label class="fld">Danışman fotoğrafı</label>
         <button class="btn ghost small" id="ovPhotoBtn">📷 Fotoğraf Seç</button>
         <input type="file" id="ovPhotoInput" accept="image/*" hidden />
+        <label class="switch" style="margin-top:12px"><input type="checkbox" id="ovRemember" checked /> <span>Bilgilerimi bu tarayıcıda hatırla</span></label>
+        <p class="hint" style="margin-top:0">Sonraki videoda yeniden yazmazsın. Yalnızca bu cihazda saklanır, hiçbir yere gönderilmez. Ortak bilgisayardaysan tiki kaldır; kayıt silinir.</p>
       </div>
     </div>
 
@@ -252,11 +260,11 @@
 
     <div class="opt-card">
       <label class="switch"><input type="checkbox" id="areaChk" /> <span>Parselin üzerine alanını (m²) yaz</span></label>
-      <p class="hint" style="margin:6px 0 0">İsteğe bağlı. Tik koyarsan alan, yüklediğin parselden otomatik hesaplanır ve parselin ortasında görünür.</p>
+      <p class="hint" style="margin:6px 0 0">İsteğe bağlı. Tik koyarsan alan parselin ortasında görünür. TKGM dosyasında alan yazıyorsa o kullanılır, yoksa sınırdan hesaplanır.</p>
       <div id="areaFields" style="display:none">
-        <p class="hint" style="margin-top:8px">Tapudaki alan farklıysa kutuya kendin yazabilirsin. Boş bırakırsan hesaplanan alan yazılır.</p>
+        <p class="hint" style="margin-top:8px">Tapudaki alan farklıysa kutuya kendin yazabilirsin. Boş bırakırsan otomatik alan yazılır.</p>
         <div id="areaInputs"></div>
-        <button class="btn ghost" id="areaReset" type="button" style="margin-top:8px">↺ Hesaplanan alana dön</button>
+        <button class="btn ghost" id="areaReset" type="button" style="margin-top:8px">↺ Otomatik alana dön</button>
       </div>
     </div>
 
@@ -284,13 +292,13 @@
       <div id="cardFields" style="display:none">
         <p class="hint" style="margin-top:6px">Bilgiler parselden <b>otomatik</b> hesaplanır, senin bir şey girmen gerekmez. Kart videonun son saniyelerinde görünür. Kartta istemediğin satırın tikini kaldır.</p>
         <div id="infoList"></div>
-        <label class="fld">Kart başlığı (isteğe bağlı)</label>
+        <label class="fld">Kart başlığı (ada/parsel dosyadan otomatik gelir)</label>
         <textarea id="adaText" style="height:38px" placeholder="Örn. 1234 ada 5 parsel"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
           <button class="btn ghost small" id="infoPreview" type="button">👁 Kartı haritada göster</button>
           <button class="btn ghost small" id="infoRetry" type="button">🔄 Bilgileri yeniden hesapla</button>
         </div>
-        <p class="hint" style="opacity:.85">Mesafeler kuş uçuşudur. Rakım ve eğim açık yükseklik verisinden (AWS Terrain Tiles) yaklaşık hesaplanır; yer bilgileri © OpenStreetMap katkıcıları (ODbL). Bilgilendirme amaçlıdır, resmî ölçüm değildir.</p>
+        <p class="hint" style="opacity:.85">Mesafeler kuş uçuşudur. Rakım ve eğim açık yükseklik verisinden (AWS Terrain Tiles) yaklaşık hesaplanır; yer bilgileri © OpenStreetMap katkıcıları (ODbL), Photon (komoot) ve OpenFreeMap üzerinden. Bilgilendirme amaçlıdır, resmî ölçüm değildir.</p>
       </div>
     </div>
 
@@ -304,8 +312,8 @@
         <input type="range" id="exag" min="0" max="3" step="0.1" value="1.5" />
         <label class="fld">Harita kaynağı</label>
         <select id="imgSrc">
-          <option value="esri">Uydu — standart</option>
-          <option value="clarity" selected>Uydu HD — daha net, daha çok yakınlaşır (varsayılan)</option>
+          <option value="esri" selected>Uydu — standart, güncel (varsayılan)</option>
+          <option value="clarity">Uydu HD — daha yakın, ama görüntü eski olabilir</option>
           <option value="topo">Topoğrafik (yollar + isimler)</option>
         </select>
         <label class="switch" style="margin-top:8px"><input type="checkbox" id="terrainChk" checked /> <span>⛰ 3D arazi (yakın planda otomatik kapanır)</span></label>
@@ -329,7 +337,6 @@
         <p class="hint" style="margin-top:4px">“Kesik kesik ve hareketli” seçilirse sınır çizgisi parçalı olur ve videoda parselin etrafında akar.</p>
         <label class="switch" style="margin-top:8px"><input type="checkbox" id="smoothChk" checked /> <span>🎞 Akıcı mod (kare kare üretim — önerilen)</span></label>
         <p class="hint" style="opacity:.85">Akıcı mod videoyu kare kare üretir. Kareler sırayla kodlandığı için kayıt takılmaları azaltılır; üretim süresi bilgisayar ve harita verisine göre değişir. Kapatırsanız gerçek zamanlı yöntem kullanılır.</p>
-        <p class="hint" style="margin-top:4px">Açıkken video gerçek zamanlı kaydedilmez; her kare tek tek üretilir. Hazırlanması biraz uzun sürer ama takılma/donma olmaz.</p>
 
         <div class="adv-sec">Parsel vurguları</div>
         <p class="hint" style="margin-top:0">Parselin içinde bir bölümü (örn. hisseye karşılık gelen fiilî kısmı) elle çiz. Haritaya <b>tıklayarak köşe ekle</b>, <b>çift tıkla bitir</b>.</p>
@@ -441,6 +448,15 @@
   #recBadge{display:none;position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:8;background:#e11d48;color:#fff;font-size:12.5px;font-weight:700;padding:7px 16px;border-radius:30px;box-shadow:0 6px 20px rgba(225,29,72,.45)}
 
 
+  #recCancel{display:none;position:absolute;left:50%;top:98px;transform:translateX(-50%);z-index:9;background:#fff;color:#e11d48;border:1px solid #fecdd3;font-size:12.5px;font-weight:700;padding:8px 18px;border-radius:30px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  body.recording #panel{pointer-events:none;opacity:.55 !important}
+  body.recording #map{pointer-events:none}
+  body.recording #toggle,body.recording #cta,body.recording #mapInfo,body.recording #ovPreview{display:none !important}
+  #dropZone{display:none;position:fixed;inset:0;z-index:60;background:rgba(13,148,136,.22);backdrop-filter:blur(3px);align-items:center;justify-content:center;pointer-events:none}
+  #dropZone.show{display:flex}
+  #dropZone div{background:#fff;border:3px dashed var(--gold);border-radius:18px;padding:30px 38px;font-size:18px;font-weight:800;color:var(--gold-soft)}
+  #resultVideo{display:block;width:100%;max-height:300px;border-radius:10px;background:#dfe7ec;margin-top:10px}
+
   /* ===== Sadeleştirilmiş panel ===== */
   .step-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(21,34,48,.05)}
   .step-head{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;color:var(--txt);margin-bottom:12px}
@@ -452,7 +468,7 @@
   .area-out{margin-top:10px;background:#e6f4f2;border-radius:9px;padding:9px 11px;font-size:13px;color:var(--gold-soft);font-weight:600}
   .info-row{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line);cursor:pointer}
   .info-row:first-child{border-top:none}
-  .info-row input{margin-top:3px}
+  .info-row input{margin-top:3px;accent-color:var(--gold);flex-shrink:0}
   .info-row b{display:block;font-size:12.5px}
   .info-row small{display:block;font-size:12px;color:var(--muted);line-height:1.45}
   .opt-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:12px}
@@ -519,7 +535,9 @@
   .scroll select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7785' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 11px center;cursor:pointer}
   /* Videoya gömülecek danışman etiketi (canlı önizleme) */
   #ovPreview{position:absolute;bottom:22px;z-index:4;display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,rgba(13,148,136,.94),rgba(15,118,110,.94));color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:62%}
-  #ovPreview.bl{left:18px}#ovPreview.br{right:18px}
+  #ovPreview.bl,#ovPreview.tl{left:18px}#ovPreview.br{right:18px}#ovPreview.tr{right:60px}
+  #ovPreview.tl,#ovPreview.tr{bottom:auto;top:64px}
+  @media(min-width:681px){ body:has(#panel:not(.closed)) #ovPreview.bl, body:has(#panel:not(.closed)) #ovPreview.tl{left:346px} }
   #ovPreview.hide{display:none}
   #ovPreviewImg{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.8);display:none;flex-shrink:0}
   #ovPreviewImg.show{display:block}
@@ -579,8 +597,8 @@ const map = new maplibregl.Map({
     sources:{
       satellite:{
         type:'raster',
-        tiles:['https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-        tileSize:256, maxzoom:19,
+        tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+        tileSize:256, maxzoom:18,
         attribution:'Görüntü © Esri'
       },
       terrain:{
@@ -604,6 +622,11 @@ try{
 map.addControl(new maplibregl.FullscreenControl(),'top-right');
 
 let hasParcel=false;
+// Harita stili hazır olmadan yüklenen parsel kaybolmasın: beklet, hazır olunca göster
+let mapReady=false, pendingParcel=null;
+map.once('style.load',()=>{ mapReady=true; if(pendingParcel){ const g=pendingParcel; pendingParcel=null; loadParcel(g); } });
+// Bağlantı yavaşsa harita sonsuza kadar flu kalmasın
+setTimeout(()=>document.getElementById('map').classList.add('ready'), 7000);
 
 map.on('load',()=>{
   try{
@@ -675,8 +698,19 @@ function toFeatureCollection(data){
     features:(data.geometries||[]).map(g=>({type:'Feature',properties:{},geometry:g}))};
   else fc = {type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:data}]};
 
-  // boş geometrileri ayıkla
-  fc = {type:'FeatureCollection', features:(fc.features||[]).filter(f=>f && f.geometry)};
+  // yalnızca alan (poligon) geometrilerini al; iç içe koleksiyonları aç, açık halkaları kapat
+  const flat=[];
+  (fc.features||[]).forEach(f=>{
+    if(!f || !f.geometry) return;
+    const gs = f.geometry.type==='GeometryCollection' ? (f.geometry.geometries||[]) : [f.geometry];
+    gs.forEach(g=>{ if(g && (g.type==='Polygon'||g.type==='MultiPolygon') && g.coordinates && g.coordinates.length)
+      flat.push({type:'Feature',properties:f.properties||{},geometry:JSON.parse(JSON.stringify(g))}); });
+  });
+  flat.forEach(f=>{
+    const polys = f.geometry.type==='Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    polys.forEach(poly=>poly.forEach(r=>{ const a=r[0], b=r[r.length-1]; if(a && b && (a[0]!==b[0]||a[1]!==b[1])) r.push(a.slice()); }));
+  });
+  fc = {type:'FeatureCollection', features:flat};
 
   // Koordinat sistemi kontrolü: TKGM bazı dosyaları metre bazlı (Web Mercator / EPSG:3857) verir
   let looksMeters=false;
@@ -698,15 +732,67 @@ function toFeatureCollection(data){
       return co.map(toWgs);
     };
     fc.features.forEach(f=>{ try{ f.geometry.coordinates = toWgs(f.geometry.coordinates); }catch(e){} });
+    // Dönüşüm Türkiye dışına düştüyse dosya desteklenmeyen bir koordinat sistemindedir (ED50/ITRF TM)
+    let c0=null; try{ c0=fc.features[0].geometry.coordinates; while(Array.isArray(c0[0])) c0=c0[0]; }catch(e){}
+    if(c0 && (c0[0]<25||c0[0]>45.5||c0[1]<35||c0[1]>43)) throw new Error('KOORDINAT');
   }
   return fc;
 }
 
+const GEO_ERR = e => (e && e.message==='KOORDINAT')
+  ? 'Bu dosyanın koordinat sistemi desteklenmiyor. TKGM Parsel Sorgu\'dan "GeoJSON" biçiminde indirip tekrar deneyin.'
+  : 'GeoJSON okunamadı. Dosyayı kontrol et.';
+
+/* ---- TKGM dosyasının içindeki bilgiler (Ada, ParselNo, Alan, Mahalle, Ilce, Il, Nitelik) ---- */
+function tkgmProps(f){
+  const m={}, p=(f&&f.properties)||{};
+  Object.keys(p).forEach(k=>{ m[k.replace(/İ/g,'i').replace(/I/g,'i').toLowerCase().replace(/ı/g,'i').replace(/[^a-z]/g,'')] = p[k]; });
+  const g=(...ks)=>{ for(const k of ks){ const v=m[k]; if(v!=null){ const t=String(v).trim(); if(t && t!=='-' && t.toLowerCase()!=='null') return t; } } return ''; };
+  return { ada:g('ada','adano'), parsel:g('parselno','parsel'), alan:g('alan','yuzolcum'),
+    mahalle:g('mahalle','mahallead'), ilce:g('ilce','ilcead'), il:g('il','ilad'), nitelik:g('nitelik') };
+}
+// "683,00 m2" · "7,722.87" · "4.900,00" → sayı. Son ayraç ondalık kabul edilir.
+function parseTkgmAlan(v){
+  let t=String(v||'').replace(/m2|m²|\s/gi,''); if(!/^[\d.,]+$/.test(t)) return 0;
+  const c=t.lastIndexOf(','), d=t.lastIndexOf('.');
+  if(c>=0 && d>=0) t = c>d ? t.replace(/\./g,'').replace(',','.') : t.replace(/,/g,'');
+  else if(c>=0) t = t.replace(',','.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g,'');
+  const n=parseFloat(t); return n>0 ? Math.round(n*100)/100 : 0;
+}
+function parcelTitle(q){ return !q.parsel ? '' : ((q.ada && q.ada!=='0') ? q.ada+' ada ' : '')+q.parsel+' parsel'; }
+window.parcelMeta = {title:'', konum:'', nitelik:''};
+function readMeta(fc){
+  const L=fc.features.map(tkgmProps);
+  const same=fn=>{ const v=fn(L[0]); return v && L.every(q=>fn(q)===v) ? v : ''; };
+  const demoAd = fc.features[0].properties && fc.features[0].properties.ornek;
+  const konum=q=>[q.mahalle, [q.ilce,q.il].filter(Boolean).join(' / ')].filter(Boolean).join(', ');
+  window.parcelMeta = {
+    title: demoAd ? 'Örnek Parsel' : (L.length>1 ? L.length+' parsel' : parcelTitle(L[0])),
+    konum: same(konum) || same(q=>[q.ilce,q.il].filter(Boolean).join(' / ')),
+    nitelik: same(q=>q.nitelik)
+  };
+}
+// Başlık şeridini niteliğe göre öner (kullanıcı başlığa dokunmadıysa)
+let bannerTouched=false;
+function suggestBanner(){
+  if(bannerTouched) return;
+  const n=(window.parcelMeta.nitelik||'').toLocaleLowerCase('tr');
+  const v = /tarla/.test(n) ? 'SATILIK TARLA' : /(^|\s)(bağ|bahçe|zeytinlik)/.test(n) ? 'SATILIK BAĞ / BAHÇE' : 'SATILIK ARSA';
+  bannerPreset.value=v; bannerText.value=v;
+}
+
 function loadParcel(geojson){
+  if(!mapReady){ pendingParcel=geojson; return; }
   let fc;
   try{ fc = toFeatureCollection(geojson); }
-  catch(e){ alert('GeoJSON okunamadı. Dosyayı kontrol et.'); return; }
-  if(!fc.features || !fc.features.length){ alert('Bu dosyada parsel bulunamadı.'); return; }
+  catch(e){ alert(GEO_ERR(e)); return; }
+  if(!fc.features || !fc.features.length){ alert('Bu dosyada parsel sınırı bulunamadı.'); return; }
+  if(orbiting) orbitBtn.click();
+  // Yeni parsel: eski parselin başlığı, vurgusu ve yolları kalmasın
+  readMeta(fc);
+  adaText.value = window.parcelMeta.title;
+  try{ suggestBanner(); hlClear.onclick(); clearRoads(); resultBox.style.display='none'; }catch(e){}
 
   if(map.getLayer('parcel-fill')) map.removeLayer('parcel-fill');
   if(map.getLayer('parcel-line')) map.removeLayer('parcel-line');
@@ -782,13 +868,17 @@ function loadParcel(geojson){
         }
         if(cs && cs.length>2) ring = thinCoords(cs, 48);
       }catch(e){}
-      if(c) window.parcelLabels.push({lng:c[0], lat:c[1], m2:Math.round(a), bb:bb, ring:ring});
+      // Dosyadaki resmî yüzölçümü, sınırdan hesaplananla uyumluysa onu kullan
+      const off = parseTkgmAlan(tkgmProps(f).alan), useOff = off>0 && Math.abs(off-a)/a < 0.2;
+      if(c) window.parcelLabels.push({lng:c[0], lat:c[1], m2: useOff ? off : Math.round(a), official:useOff, bb:bb, ring:ring});
     });
   }catch(e){}
   try{ renderAreaInputs(); }catch(e){}
   try{ initParcelInfo(fc); }catch(e){}
-  const m2 = Math.round(area);
-  cardArea.textContent = m2 ? m2.toLocaleString('tr-TR')+' m²' : '— m²';
+  const m2 = window.parcelLabels.reduce((t,p)=>t+p.m2,0) || Math.round(area);
+  cardArea.textContent = m2 ? m2.toLocaleString('tr-TR',{maximumFractionDigits:2})+' m²' : '— m²';
+  updateCard();
+  try{ if(roadChk.checked) fetchRoads(); }catch(e){}
 
   // odaklan + haritayı zorla yeniden çiz (fare oynatmadan görünsün)
   const focusNow = ()=>{
@@ -839,28 +929,30 @@ function fitToParcel(fc){
 }
 
 /* ---------- Örnek parsel ---------- */
-const demo={type:"Feature",properties:{ada:"Örnek Parsel"},geometry:{type:"Polygon",coordinates:[[
+const demo={type:"Feature",properties:{ornek:1},geometry:{type:"Polygon",coordinates:[[
   [29.1942,41.0418],[29.1958,41.0420],[29.1961,41.0408],[29.1945,41.0405],[29.1942,41.0418]
 ]]}};
 
 /* ---------- UI bağlantıları ---------- */
 loadFile.onclick=()=>fileInput.click();
-fileInput.onchange=e=>{
-  const files=[...e.target.files]; if(!files.length)return;
-  Promise.all(files.map(f=>new Promise((res,rej)=>{
-    const r=new FileReader();
-    r.onload=()=>{ try{ res(toFeatureCollection(JSON.parse(r.result))); }catch(err){ rej(err); } };
-    r.onerror=rej; r.readAsText(f);
-  }))).then(collections=>{
+function loadFiles(files){
+  files=[...files]; if(!files.length) return;
+  Promise.all(files.map(f=>f.text().then(t=>toFeatureCollection(JSON.parse(t.replace(/^\uFEFF/,'')))))).then(collections=>{
     const merged={type:'FeatureCollection',features:[]};
-    collections.forEach(fc=>{ if(fc.features) merged.features.push(...fc.features); });
-    if(!merged.features.length){ alert('Dosyalarda parsel bulunamadı.'); return; }
-    if(files.length>1){ adaText.value=files.length+' parsel'; updateCard(); }
+    collections.forEach(fc=>merged.features.push(...fc.features));
     loadParcel(merged);
-  }).catch(()=>alert('Dosyalardan biri geçersiz GeoJSON. Lütfen kontrol et.'));
-  e.target.value='';
-};
-demoBtn.onclick=()=>{ adaText.value='Örnek Parsel'; updateCard(); loadParcel(demo); };
+  }).catch(e=>alert(e && e.message==='KOORDINAT' ? GEO_ERR(e) : 'Dosyalardan biri geçerli GeoJSON değil. TKGM\'den inen dosyanın "GeoJSON" biçiminde olduğunu kontrol et (KML veya PDF değil).'));
+}
+fileInput.onchange=e=>{ loadFiles(e.target.files); e.target.value=''; };
+// Sürükle-bırak
+(function(){
+  let depth=0; const has=e=>e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  window.addEventListener('dragenter',e=>{ if(!has(e)) return; e.preventDefault(); depth++; dropZone.classList.add('show'); });
+  window.addEventListener('dragover', e=>{ if(has(e)) e.preventDefault(); });
+  window.addEventListener('dragleave',e=>{ if(!has(e)) return; if(--depth<=0){ depth=0; dropZone.classList.remove('show'); } });
+  window.addEventListener('drop',e=>{ if(!has(e)) return; e.preventDefault(); depth=0; dropZone.classList.remove('show'); if(!window.recordingActive) loadFiles(e.dataTransfer.files); });
+})();
+demoBtn.onclick=()=>loadParcel(demo);
 pasteBtn.onclick=()=>{ try{ loadParcel(JSON.parse(pasteBox.value)); }catch(e){ alert('Yapıştırılan metin geçerli GeoJSON değil.'); } };
 
 /* ---------- Harita (uydu) kaynağı seçimi ---------- */
@@ -872,10 +964,10 @@ const IMAGERY = {
   topo:   { url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
             maxz:18, attr:'Harita © Esri' }
 };
-let imgMaxZoom = 19;   // varsayılan HD kaynağın desteklediği en yüksek zoom
+let imgMaxZoom = 18;   // varsayılan (standart) kaynağın desteklediği en yüksek zoom
 
 function setImagery(key){
-  const cfg = IMAGERY[key] || IMAGERY.clarity;
+  const cfg = IMAGERY[key] || IMAGERY.esri;
   try{
     const layers = map.getStyle().layers || [];
     const firstOther = layers.find(l=>l.id!=='sat');
@@ -897,7 +989,7 @@ exag.oninput=()=>{ exagVal.textContent=parseFloat(exag.value).toFixed(1)+'×'; t
 let terrainLast = 0, terrainOff = false;
 function applyTerrain(force){
   // Tur/kayıt sırasında araziye ASLA dokunma — açıp kapatmak siyah bant hatası yapar
-  if(orbiting && !force) return;
+  if(orbiting || window.recordingActive) return;
   const now = Date.now();
   if(!force && now - terrainLast < 300) return;
   terrainLast = now;
@@ -918,6 +1010,19 @@ function applyTerrain(force){
 }
 map.on('zoom', ()=>applyTerrain());
 map.on('zoomend', ()=>applyTerrain(true));
+// Tur/kayıt başında bir kez verilir, bitene kadar değişmez
+function lockTerrainForTour(){
+  try{
+    const mode0 = tourType.value;
+    const peak = initialZoom + (mode0==='dive' ? 0.9 : (mode0==='helix' ? 0 : 0.4));
+    if(!terrainChk.checked || peak >= 17.3){ map.setTerrain(null); terrainOff = true; }
+    else{
+      const f = initialZoom<=15.3 ? 1 : Math.max(0.3, 1-(initialZoom-15.3)*0.38);
+      map.setTerrain({source:'terrain', exaggeration: Math.max((parseFloat(exag.value)||0)*f, 0.15)});
+      terrainOff = false;
+    }
+  }catch(e){}
+}
 terrainChk.onchange = ()=>{ terrainLast=0; terrainOff=!terrainChk.checked ? false : terrainOff; applyTerrain(true); };
 pitch.oninput=()=>{ pitchVal.textContent=pitch.value+'°'; map.easeTo({pitch:parseFloat(pitch.value),duration:300}); };
 fitBtn.onclick=()=>{ if(map.getSource('parcel')) fitToParcel(map.getSource('parcel')._data); };
@@ -983,6 +1088,8 @@ function orbit(){
   if(_now - orbitLastMove < 33) return;
   orbitLastMove = _now;
   const elapsed = (Date.now() - tourStart) / 1000;
+  // Önizleme seçilen sürede kendiliğinden bitsin (video gibi)
+  if(!window.recordingActive && elapsed >= (parseInt(recLen.value,10)||57)){ orbitBtn.click(); return; }
   const traceProgress = applyCameraAt(elapsed);
   window._ovT = elapsed;
   updateDash(elapsed);
@@ -1071,30 +1178,20 @@ function resetTrace(){
   resetRoads();
 }
 
+let camBeforeTour=null;
 orbitBtn.onclick=()=>{
+  if(!orbiting && !hasParcel){ alert('Önce bir parsel yükle.'); return; }
   orbiting=!orbiting;
   orbitBtn.textContent = orbiting ? '⏹ Önizlemeyi Durdur' : '👁 Önizleme';
   if(orbiting){ 
     tourStart = Date.now();
+    camBeforeTour = {zoom:map.getZoom(), pitch:map.getPitch(), bearing:map.getBearing()};
     traceDone = false; roadDone = false;
     startBearing = map.getBearing();
     initialZoom = map.getZoom();
     initialPitch = Math.min(Math.max(parseFloat(pitch.value),58),68);
 
-    // ARAZİ KARARI: tur boyunca değişmeyecek şekilde bir kez ver.
-    // Turun ulaşacağı en yüksek zoom 17.3'ü geçiyorsa arazi kapalı başlar (siyah bant hatası olmaz).
-    try{
-      const mode0 = document.getElementById('tourType').value;
-      const peakZoom = initialZoom + (mode0==='dive' ? 0.9 : (mode0==='helix' ? 0 : 0.4));
-      if(!terrainChk.checked || peakZoom >= 17.3){
-        map.setTerrain(null); terrainOff = true;
-      }else{
-        const base = parseFloat(exag.value)||1.5;
-        const f = initialZoom<=15.3 ? 1 : Math.max(0.3, 1-(initialZoom-15.3)*0.38);
-        map.setTerrain({source:'terrain', exaggeration: Math.max(base*f, 0.15)});
-        terrainOff = false;
-      }
-    }catch(e){}
+    lockTerrainForTour();
     if(traceChk.checked && traceLines.length){
       setTraceVisible(true);
       if(map.getLayer('parcel-fill')) map.setPaintProperty('parcel-fill','fill-opacity',0);
@@ -1107,7 +1204,10 @@ orbitBtn.onclick=()=>{
     map.easeTo({pitch:initialPitch,duration:600}); 
     orbit(); 
   }
-  else { cancelAnimationFrame(raf); window._ovT = null; resetTrace(); applyTerrain(true); drawLiveFx(); }
+  else { cancelAnimationFrame(raf); window._ovT = null; resetTrace();
+    // Önizleme bitince kamera başladığı yere dönsün (tekrar basınca kaymasın)
+    if(!window.recordingActive && camBeforeTour) map.easeTo(Object.assign({duration:600}, camBeforeTour));
+    applyTerrain(true); drawLiveFx(); }
 };
 
 /* ---------- Videoya gömülen danışman etiketi ---------- */
@@ -1119,29 +1219,39 @@ function drawOverlay(ctx,w,h){
   try{ proj = videoProject(w,h); }catch(e){}
   let br=null;
   try{ br = drawBanner(ctx,w,h,occ); }catch(e){}
+  const cl = contactLayout(ctx,w,h,br);
+  if(cl) occ.push({x:cl.x,y:cl.y,w:cl.boxW,h:cl.boxH});
   drawLabelsWithCard(ctx,w,h,proj,occ,br);
-  drawContactCard(ctx,w,h);
+  drawContactCard(ctx,cl,h);
 }
 
-function drawContactCard(ctx,w,h){
-  if(!ovToggle.checked) return;
+// Kartın yeri ve ölçüsü (dört köşe; uzun isimde kart kadraja sığacak kadar küçülür)
+function contactLayout(ctx,w,h,br){
+  if(!ovToggle.checked) return null;
   const name=(ovName.value||'').trim(), phone=(ovPhone.value||'').trim();
-  const hasImg = ovImgEl && ovImgReady;
-  if(!name && !phone && !hasImg) return;
-  const pad=Math.round(h*0.020), fs=Math.round(h*0.032), fs2=Math.round(h*0.022), margin=Math.round(h*0.03);
-  ctx.font=`700 ${fs}px "Segoe UI",system-ui,sans-serif`;
-  const nameW=name?ctx.measureText(name).width:0;
-  ctx.font=`500 ${fs2}px "Segoe UI",system-ui,sans-serif`;
-  const phoneW=phone?ctx.measureText(phone).width:0;
-  const textW=Math.max(nameW,phoneW);
-  const textH=(name?fs:0)+(phone?Math.round(fs2*1.5):0);
-  const avSize=hasImg?Math.round(h*0.075):0;
-  const gap=hasImg?Math.round(h*0.014):0;
-  const contentH=Math.max(avSize,textH);
-  const boxW=pad*2 + avSize + gap + textW;
-  const boxH=pad*2 + contentH;
-  const x = ovCorner.value==='br' ? (w-boxW-margin) : margin;
-  const y = h-boxH-margin;
+  const hasImg = !!(ovImgEl && ovImgReady);
+  if(!name && !phone && !hasImg) return null;
+  const margin=Math.round(Math.min(w,h)*0.03);
+  const calc=(k)=>{
+    const pad=Math.round(h*0.020*k), fs=Math.round(h*0.032*k), fs2=Math.round(h*0.022*k);
+    ctx.font=`700 ${fs}px "Segoe UI",system-ui,sans-serif`;
+    const nameW=name?ctx.measureText(name).width:0;
+    ctx.font=`500 ${fs2}px "Segoe UI",system-ui,sans-serif`;
+    const phoneW=phone?ctx.measureText(phone).width:0;
+    const textW=Math.max(nameW,phoneW), textH=(name?fs:0)+(phone?Math.round(fs2*1.5):0);
+    const avSize=hasImg?Math.round(h*0.075*k):0, gap=hasImg?Math.round(h*0.014*k):0;
+    return {name,phone,hasImg,pad,fs,fs2,textH,avSize,gap,boxW:pad*2+avSize+gap+textW,boxH:pad*2+Math.max(avSize,textH)};
+  };
+  let L=calc(1); const maxW=w-margin*2;
+  if(L.boxW>maxW) L=calc(maxW/L.boxW*0.98);
+  const cr=ovCorner.value, top=cr[0]==='t';
+  L.x = cr[1]==='r' ? w-L.boxW-margin : margin;
+  L.y = top ? (br ? Math.round(br.y+br.h+margin*0.6) : margin) : h-L.boxH-margin;
+  L.top=top; return L;
+}
+function drawContactCard(ctx,L,h){
+  if(!L) return;
+  const {x,y,boxW,boxH,pad,avSize,gap,fs,fs2,name,phone,hasImg,textH}=L;
   roundRect(ctx,x,y,boxW,boxH,Math.round(h*0.013)); ctx.fillStyle=ovBg.value; ctx.fill();
   const tc=textOn(ovBg.value);
   if(hasImg){
@@ -1152,7 +1262,7 @@ function drawContactCard(ctx,w,h){
   }
   const tx=x+pad+(hasImg?avSize+gap:0);
   let ty=y+(boxH-textH)/2;
-  ctx.fillStyle=tc; ctx.textBaseline='top';
+  ctx.fillStyle=tc; ctx.textBaseline='top'; ctx.textAlign='left';
   if(name){ ctx.font=`700 ${fs}px "Segoe UI",system-ui,sans-serif`; ctx.fillText(name,tx,ty); ty+=fs; }
   if(phone){ ctx.font=`500 ${fs2}px "Segoe UI",system-ui,sans-serif`; ctx.fillText(phone,tx,ty+Math.round(fs2*0.4)); }
 }
@@ -1172,28 +1282,54 @@ function offlineSupported(){
 function waitOnePaint(maxMs){
   return new Promise(res=>{
     let done=false;
-    const fin=()=>{ if(done) return; done=true; try{ map.off('render', fin); }catch(e){} res(); };
+    const fin=()=>{ if(done) return; done=true; clearTimeout(tm); try{ map.off('render', fin); }catch(e){} res(); };
+    const tm=setTimeout(fin, maxMs||1500);
     map.once('render', fin);
     map.triggerRepaint();
-    setTimeout(fin, maxMs||60);
   });
 }
-// Kare hazır olana kadar bekle: normalde tek çizim yeter; görüntü parçaları
-// eksikse birkaç tur daha bekler ama üst sınırı aşmaz.
-async function waitForMapRender(){
-  await waitOnePaint(60);
-  let tries = 0;
-  while(tries < 3){
-    let loaded = true;
-    try{ loaded = map.areTilesLoaded(); }catch(e){}
+const sleep = ms=>new Promise(r=>setTimeout(r,ms));
+// Kare gerçekten çizilene kadar bekle. Görüntü parçaları eksikse kısa süre daha bekler;
+// toplam bekleme bütçesi sınırlı olduğu için yavaş internette üretim sonsuza uzamaz.
+async function waitForMapRender(budget){
+  await waitOnePaint();
+  const t0=Date.now(), lim=Math.min(500, budget.left);
+  while(Date.now()-t0 < lim){
+    let loaded=true; try{ loaded=map.areTilesLoaded(); }catch(e){}
     if(loaded) break;
-    await waitOnePaint(45);
-    tries++;
+    await sleep(8); await waitOnePaint();
   }
+  budget.left -= Math.max(0, Date.now()-t0-40);
 }
 
+let renderCancelled=false;
+recCancel.onclick=()=>{ renderCancelled=true; };
+window.addEventListener('keydown', e=>{ if(e.key==='Escape') renderCancelled=true; });
+window.addEventListener('beforeunload', e=>{ if(window.recordingActive){ e.preventDefault(); e.returnValue=''; } });
+
+// Dosya adı: parsel-tur-1234-ada-5-parsel-dikey.mp4
+function videoName(ext){
+  const tr={'ı':'i','ğ':'g','ü':'u','ş':'s','ö':'o','ç':'c'};
+  const t=(adaText.value||'').toLocaleLowerCase('tr').replace(/[ığüşöç]/g,c=>tr[c]).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50);
+  const f={'16:9':'yatay','9:16':'dikey','1:1':'kare'}[ratioSel.value]||'';
+  return ['parsel-tur',t,f].filter(Boolean).join('-')+'.'+ext;
+}
+// Videoyu indir + panelde göster (tekrar indirme ve paylaşma için sakla)
+let lastVideo=null;
+function downloadLast(){ if(!lastVideo) return; const a=document.createElement('a'); a.href=lastVideo.url; a.download=lastVideo.name; document.body.appendChild(a); a.click(); a.remove(); }
+function deliverVideo(blob, ext){
+  if(lastVideo) URL.revokeObjectURL(lastVideo.url);
+  lastVideo={url:URL.createObjectURL(blob), name:videoName(ext), blob};
+  resultVideo.src=lastVideo.url;
+  let can=false; try{ can=!!(navigator.canShare && navigator.canShare({files:[new File([blob],lastVideo.name,{type:blob.type})]})); }catch(e){}
+  shareBtn.style.display=can?'':'none';
+  downloadLast();
+}
+dlAgainBtn.onclick=downloadLast;
+shareBtn.onclick=()=>{ if(lastVideo) navigator.share({files:[new File([lastVideo.blob],lastVideo.name,{type:lastVideo.blob.type})]}).catch(()=>{}); };
+
 async function renderOffline(restore){
-  const FPS = 30;
+  const FPS = 30, TITLE0 = document.title;
   const secs = parseInt(recLen.value,10) || 57;
   const total = FPS * secs;
   const ratio = ratioSel.value || '16:9';
@@ -1221,7 +1357,7 @@ async function renderOffline(restore){
   const rc = document.createElement('canvas'); rc.width=W; rc.height=H;
   const rctx = rc.getContext('2d', { alpha:false });
 
-  let muxer, encoder;
+  let muxer, encoder, encErr=null;
   try{
     muxer = new Mp4Muxer.Muxer({
       target: new Mp4Muxer.ArrayBufferTarget(),
@@ -1230,13 +1366,13 @@ async function renderOffline(restore){
     });
     encoder = new VideoEncoder({
       output:(chunk,meta)=>{ try{ muxer.addVideoChunk(chunk,meta); }catch(e){} },
-      error:(e)=>console.error('encoder', e)
+      error:(e)=>{ encErr=e; console.error('encoder', e); }
     });
     encoder.configure({ codec:'avc1.4d0028', width:W, height:H, bitrate:BITRATE, framerate:FPS, latencyMode:'quality' });
   }catch(e){
     if(restore) restore();
     recBadge.style.display='none'; recordBtn.disabled=false;
-    alert('Kare kare uretim baslatilamadi. Gelismis ayarlardan "Akici mod"u kapatip tekrar deneyin.');
+    alert('Video üretimi başlatılamadı. Gelişmiş ayarlardan "Akıcı mod"u kapatıp tekrar deneyin.');
     return;
   }
 
@@ -1246,11 +1382,7 @@ async function renderOffline(restore){
   initialZoom = map.getZoom();
   initialPitch = Math.min(Math.max(parseFloat(pitch.value),58),68);
   traceDone=false; roadDone=false;
-  try{
-    const mode0=document.getElementById('tourType').value;
-    const peak=initialZoom + (mode0==='dive'?0.9:(mode0==='helix'?0:0.4));
-    if(!terrainChk.checked || peak>=17.3){ map.setTerrain(null); terrainOff=true; }
-  }catch(e){}
+  lockTerrainForTour();
   if(traceChk.checked && traceLines.length){
     setTraceVisible(true);
     if(map.getLayer('parcel-fill')) map.setPaintProperty('parcel-fill','fill-opacity',0);
@@ -1259,22 +1391,32 @@ async function renderOffline(restore){
     map.getSource('roads').setData({type:'FeatureCollection',features:[]});
   }
 
-  recBadge.style.display='block';
-  const uretimT0 = Date.now();
-  let cancelled=false;
-  const onEsc = (e)=>{ if(e.key==='Escape') cancelled=true; };
-  window.addEventListener('keydown', onEsc);
+  recBadge.style.display='block'; recCancel.style.display='block';
+  renderCancelled=false;
+  // İlk kare bulanık başlamasın: görüntü parçaları gelene kadar (en çok 8 sn) bekle
+  recBadge.textContent='● Harita görüntüsü yükleniyor…';
+  applyCameraAt(0); updateTrace(0.0001);
+  { const t0=Date.now(); await waitOnePaint(); while(!renderCancelled && Date.now()-t0<8000 && !map.areTilesLoaded()){ await sleep(80); await waitOnePaint(); } }
 
+  let uretimT0 = Date.now();
+  const budget={left:45000};
   for(let i=0;i<total;i++){
-    if(cancelled) break;
+    if(renderCancelled || encErr) break;
     const t = i / FPS;
-    const tp = applyCameraAt(t);
-    updateDash(t);
-    traceLastUpd = 0; roadLastUpd = 0;
-    updateTrace(tp);
-    updateRoads(tp);
-
-    await waitForMapRender();
+    // Sekme arka plandayken tarayıcı haritayı çizmez: donuk kare yazmak yerine bekle
+    do{
+      if(document.hidden){
+        const p0=Date.now(); recBadge.textContent='⏸ Bekliyor — bu sekmeye dönünce devam eder'; document.title='⏸ Video bekliyor · Parsel Tur';
+        while(document.hidden && !renderCancelled) await sleep(200);
+        document.title=TITLE0; uretimT0 += Date.now()-p0; recBadge.textContent='● Video üretiliyor… devam ediyor';
+      }
+      const tp = applyCameraAt(t);
+      updateDash(t);
+      traceLastUpd = 0; roadLastUpd = 0;
+      updateTrace(tp);
+      updateRoads(tp);
+      await waitForMapRender(budget);
+    }while(document.hidden && !renderCancelled);
 
     try{
       const w=mapCanvas.width, h=mapCanvas.height;
@@ -1289,37 +1431,39 @@ async function renderOffline(restore){
       const frame = new VideoFrame(rc, { timestamp: Math.round(i*1e6/FPS), duration: Math.round(1e6/FPS) });
       encoder.encode(frame, { keyFrame: (i % (FPS*2) === 0) });
       frame.close();
-    }catch(e){}
+    }catch(e){ encErr = encErr || e; }
 
     if(i % 10 === 0){
       const gecen = (Date.now()-uretimT0)/1000;
       const kalan = i>0 ? Math.round(gecen/i*(total-i)) : 0;
       recBadge.textContent = '● Video üretiliyor… %' + Math.round(i/total*100) +
-        (kalan? '  ·  ~'+(kalan>60? Math.ceil(kalan/60)+' dk':kalan+' sn')+' kaldı':'') + '  (iptal: ESC)';
+        (kalan? '  ·  ~'+(kalan>60? Math.ceil(kalan/60)+' dk':kalan+' sn')+' kaldı':'');
       await new Promise(r=>setTimeout(r,0));
     }
-    while(encoder.encodeQueueSize > 8){ await new Promise(r=>setTimeout(r,8)); }
+    while(encoder.encodeQueueSize > 8 && !encErr){ await new Promise(r=>setTimeout(r,8)); }
   }
 
-  window.removeEventListener('keydown', onEsc);
-  recBadge.textContent='\u25CF Video kapatiliyor...';
-  try{
-    await encoder.flush();
-    muxer.finalize();
-    const blob = new Blob([muxer.target.buffer], {type:'video/mp4'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href=url; a.download='parsel-tur.mp4'; a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),2000);
-  }catch(e){
-    alert('Video kapatilirken sorun olustu. Lutfen tekrar deneyin.');
+  recCancel.style.display='none';
+  let ok=false;
+  if(renderCancelled || encErr){
+    try{ encoder.close(); }catch(e){}
+  }else{
+    recBadge.textContent='● Video tamamlanıyor…';
+    try{
+      await encoder.flush();
+      if(encErr) throw encErr;
+      muxer.finalize();
+      deliverVideo(new Blob([muxer.target.buffer], {type:'video/mp4'}), 'mp4');
+      ok=true;
+    }catch(e){ encErr = encErr || e; }
   }
 
   recBadge.style.display='none';
   recordBtn.disabled=false;
   if(restore) restore();
   resetTrace();
-  if(typeof showResult==='function' && !cancelled) showResult();
+  if(ok && typeof showResult==='function') showResult();
+  if(encErr && !renderCancelled) alert('Video kodlanırken sorun oluştu, dosya kaydedilmedi. Daha kısa süre seçip tekrar deneyin; olmazsa Gelişmiş ayarlardan "Akıcı mod"u kapatın.');
 }
 
 /* ---------- Otomatik video kaydı (en-boy oranlı) ---------- */
@@ -1329,6 +1473,8 @@ const RATIO_MAP = {'16:9':16/9, '9:16':9/16, '1:1':1};
 recordBtn.onclick=()=>{
   if(!hasParcel){ alert('Önce bir parsel yükle.'); return; }
 
+  if(orbiting) orbitBtn.click();
+  resultBox.style.display='none'; try{ resultVideo.pause(); }catch(e){}
   const mapEl = map.getContainer();
   const aspect = RATIO_MAP[ratioSel.value] || 16/9;
 
@@ -1336,11 +1482,13 @@ recordBtn.onclick=()=>{
   const saved = {left:mapEl.style.left,top:mapEl.style.top,right:mapEl.style.right,bottom:mapEl.style.bottom,width:mapEl.style.width,height:mapEl.style.height};
   const restore = ()=>{
     recordingActive = false; window._ovT = null;
+    document.body.classList.remove('recording'); recCancel.style.display='none';
     try{ var _lfx2=document.getElementById('liveFx'); if(_lfx2) _lfx2.style.display=''; }catch(e){}
     mapEl.style.left=saved.left; mapEl.style.top=saved.top;
     mapEl.style.right=saved.right; mapEl.style.bottom=saved.bottom;
     mapEl.style.width=saved.width; mapEl.style.height=saved.height;
     map.resize();
+    applyTerrain(true);
     if(map.getSource('parcel')) fitToParcel(map.getSource('parcel')._data);
   };
 
@@ -1359,7 +1507,7 @@ recordBtn.onclick=()=>{
   map.resize();
   if(map.getSource('parcel')) fitToParcel(map.getSource('parcel')._data);
 
-  recordingActive = true;
+  recordingActive = true; document.body.classList.add('recording');
   try{ var _lfx=document.getElementById('liveFx'); if(_lfx) _lfx.style.display='none'; }catch(e){}
   recordBtn.disabled=true;
   recBadge.style.display='block';
@@ -1486,10 +1634,7 @@ function startRecording(restore){
   mediaRec.onstop = ()=>{
     compositing=false;
     const blob = new Blob(recChunks,{type:outType});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href=url; a.download='parsel-tur.'+ext; a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    deliverVideo(blob, ext);
     if(restore) restore();
     if(typeof showResult==='function') showResult();
   };
@@ -1597,11 +1742,44 @@ cropRemove.onclick=()=>{
 photoEditClose.onclick=()=>photoEdit.classList.remove('open');
 photoEdit.onclick=e=>{ if(e.target===photoEdit) photoEdit.classList.remove('open'); };
 
+/* ---- İletişim bilgilerini bu tarayıcıda hatırla (sunucuya gitmez) ---- */
+const CONTACT_KEY='pt_iletisim', CONTACT_OFF='pt_iletisim_kapali';
+let contactReady=false, contactPhoto='', contactPhotoOf=null;
+function saveContact(){
+  if(!contactReady) return;
+  try{
+    if(!ovRemember.checked){ localStorage.removeItem(CONTACT_KEY); localStorage.setItem(CONTACT_OFF,'1'); return; }
+    localStorage.removeItem(CONTACT_OFF);
+    const im = ovImgReady ? ovImgEl : null;
+    if(im!==contactPhotoOf){
+      contactPhotoOf=im; contactPhoto='';
+      if(im){ const c=document.createElement('canvas'); c.width=c.height=260; c.getContext('2d').drawImage(im,0,0,260,260); contactPhoto=c.toDataURL('image/png'); }
+    }
+    localStorage.setItem(CONTACT_KEY, JSON.stringify({on:ovToggle.checked, ad:ovName.value, tel:ovPhone.value, kose:ovCorner.value, renk:ovBg.value, foto:contactPhoto}));
+  }catch(e){}   // depolama kapalıysa araç normal çalışmaya devam eder
+}
+function restoreContact(){
+  let d=null;
+  try{ ovRemember.checked = localStorage.getItem(CONTACT_OFF)!=='1'; d=JSON.parse(localStorage.getItem(CONTACT_KEY)||'null'); }catch(e){}
+  const done=()=>{ contactReady=true; updateOverlayPreview(); };
+  if(!d || !ovRemember.checked){ done(); return; }
+  ovName.value=d.ad||''; ovPhone.value=d.tel||'';
+  if(['br','bl','tr','tl'].includes(d.kose)) ovCorner.value=d.kose;
+  if(/^#[0-9a-f]{6}$/i.test(d.renk||'')) ovBg.value=d.renk;
+  ovToggle.checked=!!d.on; ovToggle.dispatchEvent(new Event('change'));
+  if(!/^data:image\//.test(d.foto||'')){ done(); return; }
+  const im=new Image();
+  im.onload=()=>{ srcImg=im; initCrop(); ovImgEl=im; ovImgReady=true; contactPhotoOf=im; contactPhoto=d.foto;
+    ovPreviewImg.src=d.foto; ovPreviewImg.classList.add('show'); ovPhotoBtn.textContent='✓ Fotoğrafı düzenle'; done(); };
+  im.onerror=done; im.src=d.foto;
+}
+ovRemember.onchange=saveContact;
+
 function updateOverlayPreview(){
+  saveContact();
   const name=ovName.value.trim(), phone=ovPhone.value.trim();
   ovPreview.classList.toggle('hide', !ovToggle.checked || (!name && !phone && !ovImgReady));
-  ovPreview.classList.toggle('br', ovCorner.value==='br');
-  ovPreview.classList.toggle('bl', ovCorner.value==='bl');
+  ['br','bl','tr','tl'].forEach(c=>ovPreview.classList.toggle(c, ovCorner.value===c));
   ovPreview.style.background=ovBg.value;
   ovPreview.style.color=textOn(ovBg.value);
   ovPreviewName.textContent=name;
@@ -1645,20 +1823,20 @@ toggle.onclick=()=>panel.classList.toggle('closed');
 <!-- İlk kullanım ipucu -->
 <div id="firstTip">
   <b>3 adımda video:</b><br>
-  1️⃣ TKGM <b>Parsel Sorgu</b>'dan parselini bul, <b>GeoJSON</b> indir<br>
-  2️⃣ <b>"GeoJSON Dosyası Seç"</b> ile yükle (adın videoya işlenir)<br>
+  1️⃣ TKGM <b>Parsel Sorgu</b>'ya e-Devlet ile gir, parselini bul, <b>GeoJSON</b> indir<br>
+  2️⃣ <b>"GeoJSON Dosyası Seç"</b> ile yükle ya da sayfaya sürükleyip bırak<br>
   3️⃣ <b>"🎬 Drone Videosunu Oluştur"</b> — MP4 otomatik iner<br>
   <button class="ok" id="tipOk">Anladım, başlayalım</button>
 </div>
 
 <script>
-/* ---------- Yakındaki ana yollar (OpenStreetMap / Overpass) ---------- */
+/* ---------- Yakındaki ana yollar (OpenStreetMap / OpenFreeMap) ---------- */
 let roadLines = [], roadBusy = false;
 
 function roadEnsureLayers(){
   if(map.getSource('roads')) return;
   map.addSource('roads',{type:'geojson',data:{type:'FeatureCollection',features:[]},
-    attribution:'Yollar © OpenStreetMap katkıcıları (ODbL)'});
+    attribution:'Yollar: <a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> © OpenStreetMap katkıcıları'});
   const before = map.getLayer('parcel-fill') ? 'parcel-fill' : undefined;
   // geniş yumuşak hale
   // saydam bant (yolun içi)
@@ -1672,27 +1850,23 @@ function roadEnsureLayers(){
 }
 const ROAD_LAYERS = ['road-band','road-core'];
 
+function clearRoads(){
+  roadLines=[]; roadFull=[]; roadInfo.style.display='none';
+  if(map.getSource('roads')) map.getSource('roads').setData({type:'FeatureCollection',features:[]});
+}
 async function fetchRoads(){
   if(!hasParcel){ alert('Önce bir parsel yükle.'); return; }
   if(roadBusy) return;
-  roadBusy = true;
+  roadBusy = true; const tok=_infoToken; let stale=false;
   roadInfo.style.display='block';
   roadInfo.textContent='Yollar getiriliyor…';
   try{
     const c = turf.center(map.getSource('parcel')._data).geometry.coordinates;
     const r = parseInt(roadRadius.value,10) || 1200;
-    const q = `[out:json][timeout:20];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link)$"](around:${r},${c[1]},${c[0]});out geom;`;
     roadInfo.textContent='Yollar getiriliyor…';
-    const data = await overpassJSON(q, 20000);
-
-    const feats=[];
-    (data.elements||[]).forEach(el=>{
-      if(el.type==='way' && el.geometry && el.geometry.length>1){
-        feats.push({type:'Feature',
-          properties:{name: el.tags && (el.tags.ref||el.tags.name) || ''},
-          geometry:{type:'LineString',coordinates: el.geometry.map(p=>[p.lon,p.lat])}});
-      }
-    });
+    const got = await roadFeatures(c[0], c[1], r);
+    if(tok!==_infoToken){ stale=true; throw 0; }   // bu sırada başka parsel yüklendi
+    const feats = got.feats;
     if(!feats.length){
       roadInfo.textContent='Bu yarıçapta ana yol bulunamadı. Yarıçapı büyütmeyi dene.';
       roadLines=[]; roadBusy=false; return;
@@ -1727,19 +1901,15 @@ async function fetchRoads(){
     setRoadVisible(true);
     // tur çalışmıyorsa tamamını göster
     if(!orbiting) resetRoads();
-    const names=[...new Set(roadLines.map(t=>t.line.properties.name).filter(Boolean))].slice(0,4);
-    roadInfo.innerHTML = roadLines.length+' yol bulundu'+(names.length? ' · '+names.join(', ') : '');
+    const names=got.names.slice(0,4);
+    roadInfo.textContent = roadLines.length+' yol bulundu'+(names.length? ' · '+names.join(', ') : '');
   }catch(e){
-    roadInfo.innerHTML='Yollar getirilemedi. Tüm sunucular meşgul olabilir — birkaç dakika sonra <b>Yolları Getir</b>e tekrar bas. (Yarıçapı küçültmek de hızlandırır.)';
+    roadInfo.innerHTML='Yollar getirilemedi. Bağlantı yavaş olabilir — birkaç saniye sonra <b>Yolları getir / yenile</b>ye tekrar bas.';
   }
   roadBusy=false;
+  if(stale) fetchRoads();
 }
 
-function setRoadVisible(on){
-  ROAD_LAYERS.forEach(id=>{
-    if(map.getLayer(id)) map.setLayoutProperty(id,'visibility', (on && roadChk.checked) ? 'visible':'none');
-  });
-}
 let roadLastUpd = 0, roadDone = false, roadFull = [], roadShown = 0;
 const ROAD_COLOR = id => id==='road-core' ? '#ffffff' : roadColor.value;
 
@@ -1811,9 +1981,11 @@ function drawBanner(ctx,w,h,occ){
   if(typeof bannerChk==='undefined' || !bannerChk.checked) return null;
   const t = (bannerText.value||'').trim();
   if(!t) return null;
-  const fs = Math.max(Math.round(h*0.040), 14);
+  let fs = Math.max(Math.round(h*0.040), 14);
   ctx.font = `800 ${fs}px "Segoe UI",system-ui,sans-serif`;
-  const tw = ctx.measureText(t).width;
+  let tw = ctx.measureText(t).width;
+  const lim = w*0.92 - fs*1.9;
+  if(tw > lim){ fs = Math.max(Math.floor(fs*lim/tw), 10); ctx.font = `800 ${fs}px "Segoe UI",system-ui,sans-serif`; tw = ctx.measureText(t).width; }
   const padX = Math.round(fs*0.95), padY = Math.round(fs*0.42);
   let bw = tw + padX*2;
   const maxW = w*0.92;
@@ -2029,7 +2201,7 @@ function _fmtM(m){
   return Math.round(m).toLocaleString('tr-TR') + ' m';
 }
 function _fmtKm(km){
-  if(km < 1) return (Math.max(10, Math.round(km*100)*10)).toLocaleString('tr-TR') + ' m';
+  if(km < 0.995) return (Math.max(10, Math.round(km*100)*10)).toLocaleString('tr-TR') + ' m';
   return km.toLocaleString('tr-TR',{maximumFractionDigits: km<10 ? 1 : 0}) + ' km';
 }
 function _outerRings(f){
@@ -2169,90 +2341,219 @@ function slopeText(d){
 }
 
 /* ---- Çevredeki yerler (OpenStreetMap) ---- */
-// OpenStreetMap sunucularını AYNI ANDA dene; ilk sağlıklı cevap kazanır.
-// (Sırayla denemek, sunucular yavaşken hata mesajını dakikalarca geciktiriyordu.)
-async function overpassJSON(q, maxMs){
-  const endpoints = [
-    'https://overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter',
-    'https://overpass.private.coffee/api/interpreter',
-    'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
-  ];
-  const ctrls = [];
-  const tryOne = async (url)=>{
-    const ctrl = new AbortController(); ctrls.push(ctrl);
-    const t = setTimeout(()=>ctrl.abort(), maxMs || 25000);
-    try{
-      let res;
-      try{
-        res = await fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctrl.signal});
-        if(!res.ok) throw new Error('HTTP '+res.status);
-      }catch(e){
-        if(ctrl.signal.aborted) throw e;
-        res = await fetch(url+'?data='+encodeURIComponent(q),{signal:ctrl.signal});
-        if(!res.ok) throw new Error('HTTP '+res.status);
-      }
-      const j = await res.json();
-      if(!j || !Array.isArray(j.elements)) throw new Error('geçersiz cevap');
-      return j;
-    } finally { clearTimeout(t); }
-  };
-  try{
-    const j = await Promise.any(endpoints.map(tryOne));
-    ctrls.forEach(c=>{ try{ c.abort(); }catch(e){} });   // geri kalan istekleri durdur
-    return j;
-  }catch(e){
-    throw new Error('OpenStreetMap sunucularına ulaşılamadı');
-  }
+/* ---- OpenStreetMap verisi: Photon (yer arama) + OpenFreeMap (harita parçaları) ----
+   Overpass sunucuları Türkiye'den çoğu zaman erişilemediği için bu iki kaynak kullanılıyor. */
+function fetchT(url, ms){
+  const ctrl = new AbortController();
+  const t = setTimeout(()=>ctrl.abort(), ms || 15000);
+  return fetch(url, {signal:ctrl.signal}).finally(()=>clearTimeout(t));
 }
-const INFO_CATS = [
-  {k:'school',   icon:'🏫', label:'Okul',              sel:'nwr["amenity"="school"]', r:5000},
-  {k:'hospital', icon:'🏥', label:'Hastane',           sel:'nwr["amenity"="hospital"]', r:25000},
-  {k:'market',   icon:'🛒', label:'Market',            sel:'nwr["shop"="supermarket"]', r:5000},
-  {k:'mosque',   icon:'🕌', label:'Cami',              sel:'nwr["amenity"="place_of_worship"]["religion"="muslim"]', r:3000},
-  {k:'motorway', icon:'🛣️', label:'Otoyol bağlantısı', sel:'node["highway"="motorway_junction"]', r:30000},
-  {k:'town',     icon:'🏙️', label:'Merkez',            sel:'node["place"~"^(town|city)$"]', r:30000}
-];
-async function fetchDistances(fc){
-  const c = turf.centerOfMass(fc).geometry.coordinates, lat = c[1].toFixed(6), lng = c[0].toFixed(6);
-  const ar = r=>`(around:${r},${lat},${lng})`;
-  const q = `[out:json][timeout:25];(` + INFO_CATS.map(k=>k.sel+ar(k.r)+';').join('') + `);out center tags;`
-          + `way["natural"="coastline"]${ar(15000)};out geom;`
-          + `(way["natural"="water"]["water"~"^(lake|reservoir)$"]${ar(10000)};relation["natural"="water"]["water"~"^(lake|reservoir)$"]${ar(10000)};);out geom;`;
-  const data = await overpassJSON(q);
-  const here = turf.point(c);
-  const best = {};
-  const take = (key, km, name)=>{ if(!isFinite(km)) return; if(!best[key] || km < best[key].km) best[key] = {km, name:name||''}; };
-  const dPt = (lon,la)=>turf.distance(here, turf.point([lon,la]), {units:'kilometers'});
-  const dGeom = (arr)=>{ let m = Infinity; (arr||[]).forEach(p=>{ if(p) m = Math.min(m, dPt(p.lon,p.lat)); }); return m; };
-  (data.elements||[]).forEach(el=>{
-    const t = el.tags || {};
-    if(t.natural==='coastline'){ take('sea', dGeom(el.geometry)); return; }
-    if(t.natural==='water'){
-      let m = dGeom(el.geometry);
-      (el.members||[]).forEach(mb=>{ m = Math.min(m, dGeom(mb.geometry)); });
-      take('lake', m, t.name); return;
-    }
-    const lon = el.lon!=null ? el.lon : (el.center && el.center.lon);
-    const la  = el.lat!=null ? el.lat : (el.center && el.center.lat);
-    if(lon==null || la==null) return;
-    const km = dPt(lon, la);
-    if(t.amenity==='school') take('school', km);
-    else if(t.amenity==='hospital') take('hospital', km);
-    else if(t.shop==='supermarket') take('market', km);
-    else if(t.amenity==='place_of_worship') take('mosque', km);
-    else if(t.highway==='motorway_junction') take('motorway', km);
-    else if(t.place==='town' || t.place==='city') take('town', km, t['name:tr'] || t.name);
+let _vtLib = null, _ofmTpl = null;
+async function vtLib(){
+  if(!_vtLib){
+    const [vt, pb] = await Promise.all([
+      import('https://cdn.jsdelivr.net/npm/@mapbox/vector-tile@2.0.3/+esm'),
+      import('https://cdn.jsdelivr.net/npm/pbf@4.0.1/+esm')
+    ]);
+    _vtLib = { VectorTile: vt.VectorTile, Pbf: pb.default };
+  }
+  return _vtLib;
+}
+async function ofmTemplate(){
+  if(!_ofmTpl){
+    const r = await fetchT('https://tiles.openfreemap.org/planet', 15000);
+    if(!r.ok) throw new Error('OpenFreeMap HTTP '+r.status);
+    const tj = await r.json();
+    _ofmTpl = tj.tiles[0];
+  }
+  return _ofmTpl;
+}
+function _tileX(lng,z){ return Math.floor((lng+180)/360*Math.pow(2,z)); }
+function _tileY(lat,z){ const r=lat*Math.PI/180; return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)); }
+function _tileBBox(x,y,z){
+  const n = Math.pow(2,z);
+  const lng0 = x/n*360-180, lng1 = (x+1)/n*360-180;
+  const lat = t=>Math.atan(Math.sinh(Math.PI*(1-2*t/n)))*180/Math.PI;
+  return [lng0, lat(y+1), lng1, lat(y)];
+}
+// bbox'ı kaplayan harita parçalarını indirip istenen katmanları GeoJSON olarak döndürür.
+// Her parça kendi sınırına kırpılır ki komşu parçalarla üst üste binmesin.
+async function ofmFeatures(bbox, z, layerNames){
+  const {VectorTile, Pbf} = await vtLib();
+  const tpl = await ofmTemplate();
+  const x0=_tileX(bbox[0],z), x1=_tileX(bbox[2],z), y0=_tileY(bbox[3],z), y1=_tileY(bbox[1],z);
+  const jobs = [];
+  for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++){
+    jobs.push((async()=>{
+      const r = await fetchT(tpl.replace('{z}',z).replace('{x}',x).replace('{y}',y), 20000);
+      if(!r.ok) throw new Error('parça HTTP '+r.status);
+      const vt = new VectorTile(new Pbf(await r.arrayBuffer()));
+      return {x,y,vt};
+    })());
+  }
+  const tiles = await Promise.all(jobs);
+  const out = {}; layerNames.forEach(n=>out[n]=[]);
+  tiles.forEach(({x,y,vt})=>{
+    const tb = _tileBBox(x,y,z);
+    layerNames.forEach(n=>{
+      const L = vt.layers[n]; if(!L) return;
+      for(let i=0;i<L.length;i++){
+        let f; try{ f = L.feature(i).toGeoJSON(x,y,z); }catch(e){ continue; }
+        f._tileBBox = tb;
+        out[n].push(f);
+      }
+    });
   });
-  const out = [];
-  INFO_CATS.forEach(k=>{
-    const b = best[k.k]; if(!b) return;
-    const label = k.k==='town' ? ((b.name ? b.name+' ' : 'Yerleşim ') + 'merkezi') : k.label;
-    out.push({icon:k.icon, label, km:b.km});
-  });
-  if(best.sea)  out.push({icon:'🌊', label:'Deniz', km:best.sea.km});
-  if(best.lake) out.push({icon:'💧', label: best.lake.name ? best.lake.name : 'Göl / baraj', km:best.lake.km});
   return out;
+}
+
+// Photon: belirli türdeki en yakın yerleri döndürür (yakından uzağa)
+async function photonNear(tag, lat, lng, radiusKm, limit){
+  const u = `https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&osm_tag=${encodeURIComponent(tag)}&radius=${radiusKm}&limit=${limit||1}`;
+  const r = await fetchT(u, 15000);
+  if(!r.ok) throw new Error('Photon HTTP '+r.status);
+  const j = await r.json();
+  return (j.features||[]).map(f=>({name:(f.properties||{}).name||'', c:f.geometry && f.geometry.coordinates})).filter(p=>p.c);
+}
+// İşleri en fazla N tanesi aynı anda çalışacak şekilde yürütür (Photon aynı anda çok soruyu reddediyor)
+async function runLimited(tasks, n){
+  const results = new Array(tasks.length); let i = 0;
+  const worker = async()=>{ while(i < tasks.length){ const k = i++; try{ results[k] = {ok:true, v: await tasks[k]()}; }catch(e){ results[k] = {ok:false, e}; } } };
+  await Promise.all(Array.from({length:Math.min(n,tasks.length)}, worker));
+  return results;
+}
+
+const INFO_CATS = [
+  {k:'school',   icon:'🏫', label:'Okul',              tag:'amenity:school',            r:5,  lim:1},
+  {k:'hospital', icon:'🏥', label:'Hastane',           tag:'amenity:hospital',          r:25, lim:5, skip:/müdürlüğü|mudurlugu/i},
+  {k:'market',   icon:'🛒', label:'Market',            tag:'shop:supermarket',          r:5,  lim:1},
+  {k:'mosque',   icon:'🕌', label:'Cami',              tag:'amenity:place_of_worship',  r:3,  lim:5, need:/cami|mescit/i},
+  {k:'motorway', icon:'🛣️', label:'Otoyol bağlantısı', tag:'highway:motorway_junction', r:30, lim:1},
+  {k:'town',     icon:'🏙️', label:'Merkez',            tag:'place:town',                r:30, lim:1}
+];
+// Deniz ve göl: OpenFreeMap su katmanı (z10), parsel merkezine en yakın kıyı
+async function waterDistances(lng, lat){
+  const d = 15/111, dl = 15/(111*Math.cos(lat*Math.PI/180));
+  const feats = (await ofmFeatures([lng-dl, lat-d, lng+dl, lat+d], 10, ['water'])).water;
+  const pt = turf.point([lng,lat]);
+  let sea = Infinity, lake = Infinity;
+  feats.forEach(f=>{
+    const cls = f.properties && f.properties.class;
+    if(cls !== 'ocean' && cls !== 'lake') return;
+    const g = f.geometry; if(!g) return;
+    const polys = g.type==='Polygon' ? [g.coordinates] : g.type==='MultiPolygon' ? g.coordinates : [];
+    let m = Infinity;
+    polys.forEach(poly=>{
+      try{ if(turf.booleanPointInPolygon(pt, turf.polygon(poly))){ m = 0; return; } }catch(e){}
+      poly.forEach(ring=>{ if(ring.length>1){ try{ m = Math.min(m, turf.pointToLineDistance(pt, turf.lineString(ring), {units:'kilometers'})); }catch(e){} } });
+    });
+    if(cls==='ocean') sea = Math.min(sea, m); else lake = Math.min(lake, m);
+  });
+  return {sea: sea<=15 ? sea : null, lake: lake<=10 ? lake : null};
+}
+async function fetchDistances(fc){
+  const c = turf.centerOfMass(fc).geometry.coordinates, lng = c[0], lat = c[1];
+  const here = turf.point(c);
+  const km = p=>turf.distance(here, turf.point(p), {units:'kilometers'});
+  const tasks = INFO_CATS.map(k=>()=>photonNear(k.tag, lat, lng, k.r, k.lim));
+  const [poiRes, water] = await Promise.all([
+    runLimited(tasks, 2),
+    waterDistances(lng, lat).then(v=>({ok:true,v}), e=>({ok:false,e}))
+  ]);
+  const out = []; let anyOk = false;
+  for(let i=0;i<INFO_CATS.length;i++){
+    const k = INFO_CATS[i], r = poiRes[i];
+    if(!r || !r.ok) continue;
+    anyOk = true;
+    let list = r.v;
+    if(k.need) list = list.filter(p=>k.need.test(p.name));
+    if(k.skip) list = list.filter(p=>!k.skip.test(p.name));
+    let best = list[0];
+    if(k.k==='town' && !best){
+      try{ const cityL = await photonNear('place:city', lat, lng, 50, 1); best = cityL[0]; }catch(e){}
+    }
+    if(!best) continue;
+    const label = k.k==='town' ? ((best.name ? best.name+' ' : 'Yerleşim ') + 'merkezi') : k.label;
+    out.push({icon:k.icon, label, km: km(best.c)});
+  }
+  if(water.ok){
+    anyOk = true;
+    if(water.v.sea  != null) out.push({icon:'🌊', label:'Deniz', km:water.v.sea});
+    if(water.v.lake != null) out.push({icon:'💧', label:'Göl / baraj', km:water.v.lake});
+  }
+  if(!anyOk) throw new Error('yer bilgisi alınamadı');
+  return out;
+}
+
+/* ---- Yakındaki ana yollar: OpenFreeMap ulaşım katmanı ---- */
+const ROAD_CLASSES = {motorway:1, trunk:1, primary:1, secondary:1, tertiary:1};
+// Aynı sınıftaki ve uçları birbirine değen parçaları tek çizgide birleştir
+function chainLines(lines){
+  const key = p=>p[0].toFixed(5)+','+p[1].toFixed(5);
+  const pool = lines.map(l=>({cls:l.cls, coords:l.coords.slice(), used:false}));
+  const ends = new Map();
+  pool.forEach((l,i)=>{ [key(l.coords[0]), key(l.coords[l.coords.length-1])].forEach(k=>{ if(!ends.has(k)) ends.set(k,[]); ends.get(k).push(i); }); });
+  const out = [];
+  pool.forEach((l,i)=>{
+    if(l.used) return;
+    l.used = true; let coords = l.coords.slice();
+    const grow = (atEnd)=>{
+      for(let guard=0; guard<500; guard++){
+        const tip = atEnd ? coords[coords.length-1] : coords[0];
+        const cand = (ends.get(key(tip))||[]).find(j=>!pool[j].used && pool[j].cls===l.cls);
+        if(cand===undefined) return;
+        const m = pool[cand]; m.used = true;
+        let mc = m.coords.slice();
+        const mStart = key(mc[0])===key(tip);
+        if(atEnd){ if(!mStart) mc.reverse(); coords = coords.concat(mc.slice(1)); }
+        else { if(mStart) mc.reverse(); coords = mc.slice(0,-1).concat(coords); }
+      }
+    };
+    grow(true); grow(false);
+    out.push({cls:l.cls, coords});
+  });
+  return out;
+}
+async function roadFeatures(lng, lat, rM){
+  const d = (rM*2)/111320, dl = (rM*2)/(111320*Math.cos(lat*Math.PI/180));
+  const clip = [lng-dl, lat-d, lng+dl, lat+d];
+  const got = await ofmFeatures([lng-rM/111320/Math.cos(lat*Math.PI/180), lat-rM/111320, lng+rM/111320/Math.cos(lat*Math.PI/180), lat+rM/111320], 12, ['transportation','transportation_name']);
+  const pieces = [];
+  got.transportation.forEach(f=>{
+    const p = f.properties||{};
+    if(!ROAD_CLASSES[p.class] || p.brunnel==='tunnel') return;
+    const lines = f.geometry.type==='LineString' ? [f.geometry.coordinates] : f.geometry.type==='MultiLineString' ? f.geometry.coordinates : [];
+    lines.forEach(ls=>{
+      // parça sınırına kırp (komşu parçalarla çakışmasın)
+      let cl; try{ cl = turf.bboxClip(turf.lineString(ls), f._tileBBox).geometry; }catch(e){ return; }
+      const arr = cl.type==='LineString' ? [cl.coordinates] : cl.coordinates;
+      arr.forEach(a=>{ if(a && a.length>1) pieces.push({cls:p.class, coords:a}); });
+    });
+  });
+  const ctr = turf.point([lng,lat]);
+  const feats = [];
+  chainLines(pieces).forEach(l=>{
+    let cl; try{ cl = turf.bboxClip(turf.lineString(l.coords), clip).geometry; }catch(e){ return; }
+    const arr = cl.type==='LineString' ? [cl.coordinates] : cl.coordinates;
+    arr.forEach(a=>{
+      if(!a || a.length<2) return;
+      const f = turf.lineString(a, {cls:l.cls, name:''});
+      try{ if(turf.pointToLineDistance(ctr, f, {units:'meters'}) <= rM) feats.push(f); }catch(e){}
+    });
+  });
+  const names = [];
+  got.transportation_name.forEach(f=>{
+    const p = f.properties||{}; const n = p.ref || p.name;
+    if(!n || !ROAD_CLASSES[p.class]) return;
+    const g = f.geometry; let near = false;
+    if(g.type==='Point'){ near = turf.distance(ctr, turf.point(g.coordinates), {units:'meters'}) <= rM; }
+    else {
+      const ls = g.type==='LineString' ? [g.coordinates] : g.type==='MultiLineString' ? g.coordinates : [];
+      near = ls.some(a=>{ try{ return a.length>1 && turf.pointToLineDistance(ctr, turf.lineString(a), {units:'meters'}) <= rM; }catch(e){ return false; } });
+    }
+    if(near && names.indexOf(n)<0) names.push(n);
+  });
+  return {feats, names};
 }
 
 /* ---- Hesaplama akışı ---- */
@@ -2286,7 +2587,10 @@ function infoAreaM2(){
 function infoRows(){
   const pi = window.parcelInfo, rows = [];
   const on = id=>{ const el = document.getElementById(id); return !el || el.checked; };
-  const m2 = infoAreaM2();
+  const m2 = infoAreaM2(), meta = window.parcelMeta || {};
+  const kisa = (t,n)=> t.length>n ? t.slice(0,n-1).trim()+'…' : t;
+  if(on('infKonum') && meta.konum) rows.push({icon:'📍', label:'Konum', value:kisa(meta.konum,40)});
+  if(on('infNitelik') && meta.nitelik) rows.push({icon:'🌱', label:'Nitelik', value:kisa(meta.nitelik,34)});
   if(on('infAlan') && m2 > 0){
     let v = m2.toLocaleString('tr-TR',{maximumFractionDigits:2}) + ' m²';
     if(m2 >= 10000) v += ' (≈ ' + (m2/1000).toLocaleString('tr-TR',{maximumFractionDigits:1}) + ' dönüm)';
@@ -2311,7 +2615,10 @@ function renderInfoList(){
   if(!_infoFC){ box.innerHTML = '<p class="hint" style="margin:6px 0 0">Önce parsel dosyasını yükle; bilgiler otomatik hesaplanır.</p>'; return; }
   const st = s => s==='loading' ? 'hesaplanıyor…' : s==='err' ? 'alınamadı' : '—';
   const m2 = infoAreaM2();
+  const meta = window.parcelMeta || {};
   const items = [
+    ...(meta.konum ? [['infKonum','Konum',meta.konum]] : []),
+    ...(meta.nitelik ? [['infNitelik','Nitelik',meta.nitelik]] : []),
     ['infAlan',   'Alan', m2>0 ? m2.toLocaleString('tr-TR',{maximumFractionDigits:2})+' m²' : '—'],
     ['infKenar',  'Çevre ve en uzun kenar', pi.count===1 ? (_fmtM(pi.perim)+' · '+_fmtM(pi.longest)) : (pi.count>1 ? 'birden fazla parselde gösterilmez' : '—')],
     ['infRakim',  'Rakım', pi.dem ? (pi.dem.elev.toLocaleString('tr-TR')+' m') : st(pi.demState)],
@@ -2359,7 +2666,9 @@ function drawInfoCard(ctx,w,h,bannerRect){
   // kullanılabilir alan: üst şerit ve alttaki iletişim kartı hariç
   let top = Math.round(u*0.045);
   if(bannerRect) top = Math.max(top, Math.round(bannerRect.y + bannerRect.h + u*0.025));
-  const bottomRes = (ovToggle.checked ? Math.round(h*0.17) : Math.round(u*0.045));
+  const cl = contactLayout(ctx,w,h,bannerRect);
+  if(cl && cl.top) top = Math.max(top, Math.round(cl.y + cl.boxH + u*0.025));
+  const bottomRes = (cl && !cl.top) ? Math.round(h - cl.y + u*0.025) : Math.round(u*0.045);
   const availH = h - top - bottomRes, availW = w - u*0.09;
   const layout = (fs)=>{
     const fsT = fs*1.2, fsS = fs*0.72, rh = fs*1.62, pad = fs*1.0, gap = fs*1.4;
@@ -2409,7 +2718,7 @@ function drawInfoCard(ctx,w,h,bannerRect){
   }
   cy += L.fsS*0.8;
   ctx.font = `500 ${L.fsS}px "Segoe UI",system-ui,sans-serif`; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left';
-  ctx.fillText('Yaklaşık değerlerdir · © OpenStreetMap katkıcıları', x + L.pad, cy, L.cw - L.pad*2);
+  ctx.fillText(dist.length ? 'Yaklaşık değerlerdir · © OpenStreetMap katkıcıları' : 'Yaklaşık değerlerdir', x + L.pad, cy, L.cw - L.pad*2);
   ctx.restore();
   ctx.textAlign = 'left'; ctx.textBaseline = 'top';
 }
@@ -2494,11 +2803,12 @@ map.on('render', ()=>{ const n=Date.now(); if(n-liveLast < 90) return; liveLast=
 function syncBanner(){ bannerFields.style.display = bannerChk.checked ? 'block':'none'; drawLiveFx(); }
 bannerChk.addEventListener('change', syncBanner); syncBanner();
 bannerPreset.onchange = ()=>{
+  bannerTouched=true;
   if(bannerPreset.value !== '__custom'){ bannerText.value = bannerPreset.value; }
   else { bannerText.value=''; bannerText.focus(); }
   drawLiveFx();
 };
-bannerText.oninput = ()=>{ drawLiveFx(); };
+bannerText.oninput = ()=>{ bannerTouched=true; drawLiveFx(); };
 bannerBg.oninput   = ()=>{ drawLiveFx(); };
 function _parseM2(v){
   v = String(v||'').trim().replace(/\s|m²|m2/gi,'');
@@ -2518,7 +2828,7 @@ function renderAreaInputs(){
     const lab = document.createElement('label'); lab.className='fld';
     lab.textContent = (list.length>1 ? ('Parsel '+(i+1)+' — ') : '') + 'Videoda yazacak alan (m²)';
     const inp = document.createElement('input'); inp.type='text'; inp.inputMode='decimal';
-    inp.placeholder = 'Hesaplanan: ' + p.m2.toLocaleString('tr-TR');
+    inp.placeholder = (p.official ? 'TKGM dosyasından: ' : 'Hesaplanan: ') + p.m2.toLocaleString('tr-TR');
     inp.value = p.m2manual ? p.m2manual.toLocaleString('tr-TR') : '';
     inp.className = 'areaManual';
     inp.addEventListener('input', ()=>{ p.m2manual = _parseM2(inp.value); drawLiveFx(); try{ renderInfoList(); }catch(e){} });
@@ -2590,18 +2900,6 @@ function hlEnsureLayers(){
     map.addLayer({id:'hltrace-line',type:'line',source:'hltrace',
       paint:{'line-color':hlColor.value,'line-width':4.2,'line-opacity':0.98,'line-blur':0.6}});
     }
-  if(!map.getSource('hlTrace')){
-    map.addSource('hlTrace',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-    const w=3;
-    map.addLayer({id:'hlTrace-glow2',type:'line',source:'hlTrace',
-      paint:{'line-color':hlColor.value,'line-width':w*7,'line-opacity':0.16,'line-blur':6}});
-    map.addLayer({id:'hlTrace-glow',type:'line',source:'hlTrace',
-      paint:{'line-color':hlColor.value,'line-width':w*3.4,'line-opacity':0.4,'line-blur':3}});
-    map.addLayer({id:'hlTrace-line',type:'line',source:'hlTrace',
-      paint:{'line-color':hlColor.value,'line-width':w*1.4,'line-opacity':0.95,'line-blur':0.8}});
-    map.addLayer({id:'hlTrace-core',type:'line',source:'hlTrace',
-      paint:{'line-color':'#ffffff','line-width':1.5,'line-opacity':0.9,'line-blur':0.4}});
-  }
   if(!map.getSource('hlTemp')){
     map.addSource('hlTemp',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
     map.addLayer({id:'hlTemp-line',type:'line',source:'hlTemp',
@@ -2617,6 +2915,7 @@ function hlTempUpdate(){
   map.getSource('hlTemp').setData({type:'FeatureCollection',features:feats});
 }
 function hlFinish(){
+  hlPts = hlPts.filter((c,i)=>!i || turf.distance(c,hlPts[i-1],{units:'meters'})>0.3);   // çift tıklamadaki tekrar noktaları at
   if(hlPts.length>=3){
     const ring=[...hlPts, hlPts[0]];
     const poly={type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[ring]}};
@@ -2632,12 +2931,12 @@ function hlFinish(){
     try{
       const m2=turf.area(poly);
       hlInfo.style.display='block';
-      hlInfo.innerHTML='Vurgulanan bölüm: <b>'+ (m2>=10000 ? (m2/10000).toFixed(2)+' dönüm ('+Math.round(m2).toLocaleString('tr-TR')+' m²)' : Math.round(m2).toLocaleString('tr-TR')+' m²') +'</b> · temsilîdir';
+      hlInfo.innerHTML='Vurgulanan bölüm: <b>'+ (m2>=1000 ? (m2/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' dönüm ('+Math.round(m2).toLocaleString('tr-TR')+' m²)' : Math.round(m2).toLocaleString('tr-TR')+' m²') +'</b> · temsilîdir';
     }catch(e){}
   }
   hlDrawing=false; hlPts=[];
   hlTempUpdate();
-  hlDraw.textContent='✏️ Bölüm Çiz';
+  hlDraw.textContent='✏️ Bölüm çiz';
   map.getCanvas().style.cursor='';
   map.doubleClickZoom.enable();
 }
@@ -2646,7 +2945,7 @@ hlDraw.onclick=()=>{
   hlEnsureLayers();
   if(hlDrawing){ hlFinish(); return; }
   hlDrawing=true; hlPts=[];
-  hlDraw.textContent='✔ Çizimi Bitir (veya çift tıkla)';
+  hlDraw.textContent='✔ Çizimi bitir (veya çift tıkla)';
   map.getCanvas().style.cursor='crosshair';
   map.doubleClickZoom.disable();
 };
@@ -2655,7 +2954,7 @@ hlClear.onclick=()=>{
   if(map.getSource('hl')) map.getSource('hl').setData({type:'FeatureCollection',features:[]});
   if(map.getSource('hltrace')) map.getSource('hltrace').setData({type:'FeatureCollection',features:[]});
   hlInfo.style.display='none';
-  hlDraw.textContent='✏️ Bölüm Çiz';
+  hlDraw.textContent='✏️ Bölüm çiz';
   map.getCanvas().style.cursor='';
   map.doubleClickZoom.enable();
 };
@@ -2710,6 +3009,7 @@ hlColor.oninput=()=>{
   // İletişim bilgileri aç/kapa
   function syncContact(){ contactFields.style.display = ovToggle.checked ? 'block':'none'; }
   ovToggle.addEventListener('change', syncContact); syncContact();
+  restoreContact();
 
   // Parsel bilgi kartı aç/kapa
   function syncCardFields(){
@@ -2758,7 +3058,7 @@ hlColor.oninput=()=>{
   if(window.matchMedia('(max-width:680px)').matches){
     panel.classList.add('closed');
     const br = panel.querySelector('.brand');
-    if(br) br.addEventListener('click', e=>{ if(e.target.closest('a')) return; panel.classList.toggle('closed'); });
+    if(br) br.addEventListener('click', e=>{ e.preventDefault(); panel.classList.toggle('closed'); });
   }
 })();
 

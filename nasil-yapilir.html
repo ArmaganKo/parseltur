@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <title>Nasıl Yapılır? · Parsel Tur</title>
-<meta name="description" content="TKGM Parsel Sorgu'dan GeoJSON indirip arsanı dakikalar içinde 3 boyutlu drone videosuna çevirme rehberi. Adım adım, ekran görüntülü anlatım." />
+<meta name="description" content="TKGM Parsel Sorgu'dan GeoJSON indirip arsanı dakikalar içinde 3 boyutlu drone videosuna çevirme rehberi. Adım adım anlatım." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -32,18 +32,7 @@
   html{scroll-behavior:smooth;color-scheme:only light;background:#f3f6f9}
   body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--body);line-height:1.65;-webkit-font-smoothing:antialiased}
   a{color:inherit;text-decoration:none}
-  .wrap{max-width:900px;margin:0 auto;padding:0 22px}
-  .step{box-shadow:0 3px 14px rgba(21,34,48,.035);transition:transform .18s,border-color .18s}
-  .step:hover{border-color:#cbdedb}
-  .step .body{min-width:0;flex:1}
-  .step .body p+p{margin-top:9px}
-  .shot{height:auto;object-fit:contain;background:#f8fafc}
-  .guide-nav{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:0 auto 18px}
-  .guide-nav a{font-size:12px;font-weight:700;color:var(--teal-d);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px}
-  .guide-nav a:hover{border-color:var(--teal);background:var(--teal-soft)}
-  .mini-note{font-size:13px!important;color:var(--body)!important;margin-top:10px!important}
-  .quality-note{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:15px 18px;margin:16px 0 22px}
-  .quality-note b{color:var(--ink)}
+  .wrap{max-width:840px;margin:0 auto;padding:0 22px}
 
   /* Top bar */
   header{position:sticky;top:0;z-index:20;background:rgba(243,246,249,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -106,11 +95,8 @@
   .fnote{font-size:12px;color:var(--muted);margin-top:20px;text-align:center}
 
   @media(max-width:560px){
-    .step{padding:15px;gap:12px}.step .no{width:34px;height:34px;font-size:14px}
-    .hero{padding:44px 0 30px}.hero p{font-size:15px}
-    .sec-head{gap:9px}.sec-head h2{font-size:19px}
-    .top-cta{padding:8px 13px}.wrap{padding:0 15px}
-    .final{padding:34px 20px}.final h2{font-size:23px}
+    .step{padding:16px}.hero{padding:44px 0 30px}
+    .top-cta{padding:8px 13px}
   }
   /* Koyu mod zırhı: her koşulda açık tema */
   @media (prefers-color-scheme: dark){
@@ -134,20 +120,15 @@
     <p>Drone kiralamadan, araziye gitmeden. TKGM'den parsel dosyanı indir, yükle, adını yaz — üstünde adın yazılı sinematik bir tanıtım videosu otomatik insin.</p>
     <div class="btns">
       <a class="btn btn-primary" href="index.html">🚁 Aracı Aç</a>
-      <a class="btn btn-ghost" href="https://parselsorgu.tkgm.gov.tr/" target="_blank" rel="noopener">TKGM Parsel Sorgu'ya Git ↗</a>
+      <a class="btn btn-ghost" href="https://parselsorgu.tkgm.gov.tr/" target="_blank" rel="noopener">TKGM Parsel Sorgu'ya Git</a>
     </div>
-    <nav class="guide-nav" aria-label="Rehber bölümleri">
-      <a href="#dosya-indir">1 · Dosyayı indir</a>
-      <a href="#video-olustur">2 · Videoyu oluştur</a>
-      <a href="#paylas">3 · Paylaş</a>
-    </nav>
   </div>
 </section>
 
 <main class="wrap">
 
   <!-- BÖLÜM 1 -->
-  <div class="section" id="dosya-indir">
+  <div class="section">
     <div class="sec-head">
       <span class="badge">Bölüm 1</span>
       <h2>Parselin dosyasını indir</h2>
@@ -155,159 +136,151 @@
     </div>
 
     <div class="step"><div class="no">1</div><div class="body">
-      <h3>Parsel Sorgu'ya gir</h3>
-      <p>Tarayıcından <b>parselsorgu.tkgm.gov.tr</b> adresini aç. Şifre veya kayıt gerekmez, ücretsizdir.</p>
+      <h3>Parsel Sorgu'yu aç</h3>
+      <p>Tarayıcından <b>parselsorgu.tkgm.gov.tr</b> adresini aç. Hizmet ücretsizdir.</p>
     </div></div>
 
     <div class="step"><div class="no">2</div><div class="body">
-      <h3>Koşulları kabul et</h3>
-      <p>İlk girişte çıkan <b>"Kullanım Koşulları"</b> penceresinde <b>"Kabul Ediyorum"</b>a tıkla.</p>
+      <h3>e-Devlet ile giriş yap</h3>
+      <p>TKGM, Aralık 2026'da Parsel Sorgu'yu yeniledi; artık sorgu yapmak için <b>e-Devlet girişi zorunlu</b>. <b>"e-Devlet Kapısı ile Giriş Yap"</b> düğmesine bas, T.C. kimlik numaran ve e-Devlet şifrenle gir. Hesabında <b>iki aşamalı giriş</b> açık olmalı; telefonuna gelen doğrulamayı da onayla.</p>
+      <p>İlk girişte çıkan <b>Kullanım Koşulları</b>nı okuyup kabul et.</p>
+      <p>Giriş yalnızca TKGM ve e-Devlet'in kendi sayfalarında yapılır. <b>Parsel Tur senden e-Devlet bilgisi istemez</b> ve bu bilgileri görmez.</p>
     </div></div>
 
     <div class="step"><div class="no">3</div><div class="body">
-      <h3>Parsel bilgilerini gir</h3>
-      <p>Soldaki <b>"İdari"</b> sekmesinden sırayla <b>İl, İlçe, Mahalle/Köy</b> seç; ardından <b>Ada</b> ve <b>Parsel</b> numaralarını yaz.</p>
-      <img class="shot" src="adim-1.jpg" alt="Parsel sorgulama ekranı"
-        onerror="this.outerHTML='&lt;div class=\'shot ph\'&gt;Ekran görüntüsü · adim-1.jpg&lt;/div&gt;'">
+      <h3>Parselini sorgula</h3>
+      <p>Sorgu bölümünde <b>İl, İlçe, Mahalle/Köy</b> seç; ardından <b>Ada</b> ve <b>Parsel</b> numaralarını yazıp sorgula. Parselin haritada işaretlenir.</p>
     </div></div>
 
     <div class="step"><div class="no">4</div><div class="body">
-      <h3>Sorgula</h3>
-      <p><b>"Sorgula"</b> butonuna bas. Parselin harita üzerinde <b>kırmızı</b> olarak işaretlenir.</p>
+      <h3>Parsel bilgi panelini aç</h3>
+      <p>Haritada işaretlenen parselin <b>bilgi paneli</b> açılır. Açılmazsa parselin üstüne tıkla.</p>
     </div></div>
 
     <div class="step"><div class="no">5</div><div class="body">
-      <h3>Parsele tıkla</h3>
-      <p>Haritadaki <b>kırmızı parselin üstüne tıkla</b>. Parsele ait bilgi kutusu açılır.</p>
-      <img class="shot" src="adim-2.jpg" alt="Parsel detay kutusu"
-        onerror="this.outerHTML='&lt;div class=\'shot ph\'&gt;Ekran görüntüsü · adim-2.jpg&lt;/div&gt;'">
-    </div></div>
-
-    <div class="step"><div class="no">6</div><div class="body">
-      <h3>İndirme menüsünü aç</h3>
-      <p>Açılan kutudaki <b>indirme menüsüne</b> tıkla (üç nokta <b>⋮</b> ya da <b>"İndir"</b> butonu).</p>
-    </div></div>
-
-    <div class="step"><div class="no">7</div><div class="body">
       <h3>GeoJSON'u indir</h3>
-      <p>Format listesinden <b>"GeoJSON"</b> seç ve indir. (Menüde PDF, KML, SHAPE, DXF de bulunur — bize <b>GeoJSON</b> lazım.) İnen dosyayı Masaüstü gibi bulabileceğin bir yere kaydet.</p>
-      <img class="shot" src="adim-3.jpg" alt="GeoJSON indirme"
-        onerror="this.outerHTML='&lt;div class=\'shot ph\'&gt;Ekran görüntüsü · adim-3.jpg&lt;/div&gt;'">
+      <p>Bilgi panelinin menüsünden <b>indirme</b> seçeneklerine gir ve <b>"GeoJSON"</b> biçimini seç. (PDF, KML, Shapefile ve DXF de bulunur; bize <b>GeoJSON</b> lazım.) İnen dosyayı kolay bulacağın bir yere kaydet.</p>
     </div></div>
   </div>
 
   <!-- BÖLÜM 2 -->
-  <div class="section" id="video-olustur">
+  <div class="section">
     <div class="sec-head">
       <span class="badge">Bölüm 2</span>
       <h2>3D videoyu oluştur</h2>
       <span class="rule"></span>
     </div>
 
-    <div class="step"><div class="no">8</div><div class="body">
+    <div class="step"><div class="no">6</div><div class="body">
       <h3>Aracı Chrome'da aç</h3>
       <p>Parsel Tur'u bilgisayarında <b>Chrome</b> ile aç. (En akıcı 3D ve video sonucu bilgisayarda alınır.)</p>
     </div></div>
 
-    <div class="step"><div class="no">9</div><div class="body">
+    <div class="step"><div class="no">7</div><div class="body">
       <h3>Dosyayı yükle</h3>
-      <p>Sol panelde <b>"GeoJSON Dosyası Seç"</b>e tıkla, indirdiğin dosyayı seç. Parsel 3D haritada belirir, <b>m² otomatik hesaplanır</b>.</p>
+      <p>Sol panelde <b>"GeoJSON Dosyası Seç"</b>e tıkla, indirdiğin dosyayı seç; istersen dosyayı doğrudan sayfaya <b>sürükleyip bırak</b>. Parsel 3D haritada belirir.</p>
+      <p><b>Bilgiler dosyadan otomatik okunur:</b> TKGM dosyasının içindeki <b>ada/parsel, konum, nitelik ve alan</b> bilgisi araca kendiliğinden gelir. Dosyada alan yoksa m² parsel sınırından hesaplanır. Nitelik "Tarla" ise hazır başlık da <b>SATILIK TARLA</b> olarak önerilir; dilediğin gibi değiştirebilirsin.</p>
       <p><b>Birden fazla parsel:</b> Yan yana birkaç parseli birlikte göstermek istersen, dosya seçme penceresinde <b>Ctrl</b> (Mac'te <b>Cmd</b>) tuşuyla birden çok GeoJSON seçebilirsin. Hepsi tek haritada birlikte görünür, alanları toplanır ve kamera tümünü kapsar.</p>
       <img class="shot" src="adim-4.jpg" alt="Parsel Tur arayüzü"
         onerror="this.outerHTML='&lt;div class=\'shot ph\'&gt;Ekran görüntüsü · adim-4.jpg&lt;/div&gt;'">
     </div></div>
 
-    <div class="step"><div class="no">10</div><div class="body">
+    <div class="step"><div class="no">8</div><div class="body">
       <h3>Adını ve fotoğrafını ekle</h3>
       <p><b>"Videoya iletişim bilgilerimi ekle"</b> kutusunu işaretle; altında adın, telefonun, kart köşesi ve kart rengi alanları açılır. İstersen <b>"📷 Fotoğraf Seç"</b> ile fotoğrafını ekle; açılan pencerede <b>sürükleyip yakınlaştırarak</b> daire içinde ayarla ve <b>Uygula</b> de. İsim ve fotoğraf videoya kalıcı gömülür. Kutuyu kapalı bırakırsan videoda hiçbir iletişim kartı görünmez.</p>
-      <p>Parselin ada/parsel etiketini videoda göstermek istersen <b>"Parsel bilgi kartını göster"</b> kutusunu aç ve etiketi yaz.</p>
+      <p><b>Bir kez yazman yeterli:</b> <b>“Bilgilerimi bu tarayıcıda hatırla”</b> işaretliyken adın, telefonun, fotoğrafın, kart köşesi ve rengi sonraki girişinde hazır gelir. Bilgiler yalnızca kendi cihazında saklanır. Ortak bir bilgisayar kullanıyorsan tiki kaldır; kayıtlı bilgiler silinir.</p>
     </div></div>
 
-    <div class="step"><div class="no">11</div><div class="body">
+    <div class="step"><div class="no">9</div><div class="body">
       <h3>Videoya başlık, alan ve çevre işaretleri ekle</h3>
       <p><b>“Videoya başlık yazısı ekle”</b> kutusunu işaretleyip hazır başlıklardan birini seç — <b>SATILIK ARSA</b>, <b>SATILIK ARAZİ</b>, <b>SATILIK TARLA</b>, <b>KİRALIK ARSA</b> gibi — ya da kendi yazını gir. Başlık, videonun üst ortasında renkli bir şerit olarak görünür; şerit rengini de seçebilirsin.</p>
-      <p><b>Parsel alanı (m²) — isteğe bağlı:</b> Bu özellik varsayılan olarak <b>kapalıdır</b>. Videoda metrekarenin görünmesini istersen <b>“Parselin üzerine alanını (m²) yaz”</b> kutucuğuna tik koy. Tik açıkken, hesaplanan metrekare parselin tam ortasında görünür. 10 dönümden büyük parsellerde altında <b>dönüm</b> karşılığı da yazar. Birden fazla parsel yüklediysen her birinin kendi alanı kendi üzerinde çıkar. Yazı, parselin ekranda kapladığı alana göre <b>otomatik ölçeklenir</b>; kamera yükselip parsel küçüldüğünde yazı da küçülür, sığmayacak kadar küçülürse parselin hemen üstüne geçer.</p>
-      <p><b>Alanı elle değiştirme:</b> Tik koyunca altında <b>“Videoda yazacak alan (m²)”</b> kutusu açılır. Tapudaki alan, otomatik hesaplanandan farklıysa doğru rakamı buraya yaz (örneğin <b>12.500</b> ya da <b>1.234,56</b>); videoda senin yazdığın değer görünür. Kutuyu boş bırakırsan hesaplanan alan yazılır. Birden fazla parsel varsa her parsel için ayrı kutu çıkar. <b>“Hesaplanan alana dön”</b> butonu yazdıklarını siler.</p>
+      <p><b>Parsel alanı (m²) — isteğe bağlı:</b> Bu özellik varsayılan olarak <b>kapalıdır</b>. Videoda metrekarenin görünmesini istersen <b>“Parselin üzerine alanını (m²) yaz”</b> kutucuğuna tik koy. Tik açıkken metrekare parselin tam ortasında görünür. TKGM dosyasında alan yazıyorsa o kullanılır, yoksa sınırdan hesaplanır. 10 dönüm ve üstü parsellerde altında <b>dönüm</b> karşılığı da yazar. Birden fazla parsel yüklediysen her birinin kendi alanı kendi üzerinde çıkar. Yazı, parselin ekranda kapladığı alana göre <b>otomatik ölçeklenir</b>; kamera yükselip parsel küçüldüğünde yazı da küçülür, sığmayacak kadar küçülürse parselin hemen üstüne geçer.</p>
+      <p><b>Alanı elle değiştirme:</b> Tik koyunca altında <b>“Videoda yazacak alan (m²)”</b> kutusu açılır. Tapudaki alan, otomatik gelenden farklıysa doğru rakamı buraya yaz (örneğin <b>12.500</b> ya da <b>1.234,56</b>); videoda senin yazdığın değer görünür. Kutuyu boş bırakırsan otomatik alan yazılır. Birden fazla parsel varsa her parsel için ayrı kutu çıkar. <b>“Otomatik alana dön”</b> butonu yazdıklarını siler.</p>
       <p><b>Çevredeki önemli yerler:</b> <b>“Çevredeki önemli yerleri işaretle”</b> kutusunu aç, yerin adını yaz (örn. <i>“Devlet yolu · 300 m”</i>), <b>“Haritada İşaretle”</b>ye bas ve haritada o noktaya tıkla. Videoda <b>yazı ve ok işareti</b> olarak belirir. İstediğin kadar nokta ekleyebilir, listeden tek tek silebilirsin. Etiketler birbirinin ve başlığın üstüne binmez; kadraj dışına taşmaz.</p>
+      <p><b>Kenar uzunlukları — isteğe bağlı:</b> <b>“Parselin kenar uzunluklarını (m) yaz”</b> kutucuğuna tik koyarsan her kenarın uzunluğu (örn. <b>136 m</b>) kenarın ortasında görünür. Uzunluklar yüklediğin dosyadan otomatik hesaplanır; aynı doğrultudaki küçük kırıklar tek kenar sayılır. Ekranda yazının sığmayacağı kadar kısa görünen kenarlara yazı konmaz.</p>
+      <p><b>Parsel Bilgileri kartı — isteğe bağlı:</b> <b>“Videonun sonunda ‘Parsel Bilgileri’ kartını göster”</b> kutucuğuna tik koyarsan videonun son 5–6 saniyesinde parselin özet kartı belirir. <b>Senin bir şey girmen gerekmez</b>; kartta şunlar otomatik çıkar:</p>
+      <ul>
+        <li><b>Konum</b> ve <b>nitelik</b> (TKGM dosyasından)</li>
+        <li><b>Alan</b> (elle değiştirdiysen senin yazdığın değer)</li>
+        <li><b>Çevre</b> ve <b>en uzun kenar</b> (tek parsel yüklediysen)</li>
+        <li><b>Rakım</b> ve parsel içindeki <b>kot farkı</b></li>
+        <li><b>Eğim</b>: Düz / Hafif eğimli / Orta eğimli / Eğimli / Dik eğimli. Belirgin eğimli parsellerde yamacın baktığı yön de yazar (örn. <i>Güney yamaç</i>).</li>
+        <li><b>Çevredeki yerler</b> (kuş uçuşu): en yakın okul, hastane, market, cami, otoyol bağlantısı, ilçe/yerleşim merkezi, deniz ve göl/baraj</li>
+      </ul>
+      <p>Kutucuğu açınca bilgiler birkaç saniyede hesaplanır ve listede görünür. Kartta istemediğin satırın tikini kaldırabilirsin. <b>“Kart başlığı”</b>na ada/parsel dosyadan otomatik gelir (örn. <i>1234 ada 5 parsel</i>); istersen değiştirebilirsin, boş bırakırsan <i>Parsel Bilgileri</i> yazar. <b>“Kartı haritada göster”</b> ile kartı birkaç saniye önizleyebilirsin. Bağlantı yavaşsa ve bazı bilgiler gelmediyse <b>“Bilgileri yeniden hesapla”</b>ya bas.</p>
       <div class="callout" style="margin:12px 0 0">
         <h4>NOT</h4>
-        <p>Çevredeki yerlerin konumu ve yazdığın mesafeler <b>temsilîdir</b>; resmî ölçü değildir. Parsel alanı, yüklediğin TKGM dosyasından hesaplanır ve yine bilgilendirme amaçlıdır.</p>
+        <p>Çevredeki yerlerin konumu ve mesafeler <b>temsilîdir</b>; resmî ölçü değildir. Kartta mesafeler <b>kuş uçuşu</b>, rakım ve eğim açık yükseklik verisinden <b>yaklaşık</b> hesaplanır; yer bilgileri OpenStreetMap kaynaklıdır ve eksik olabilir. Parsel alanı, yüklediğin TKGM dosyasından alınır veya sınırdan hesaplanır; yine bilgilendirme amaçlıdır.</p>
       </div>
     </div></div>
 
-    <div class="step"><div class="no">12</div><div class="body">
+    <div class="step"><div class="no">10</div><div class="body">
       <h3>Video tarzını seç</h3>
       <p><b>"Video tarzı"</b> menüsünde üç seçenek var:</p>
       <p>• <b>Klasik</b> — Kamera parselin etrafında sabit yükseklikte döner. En sade, her ilana uyar.<br>
       • <b>Sinematik</b> — Dönerken yavaşça yükselip genişler; çevreyi ve konumu göstermek için en iyisi.<br>
       • <b>Yakın Plan</b> — Dönerken parsele yaklaşır, sonra tekrar açılır. Parselin detayını öne çıkarır.</p>
-      <p>Eğim, arazi yüksekliği, harita kaynağı ve parsel renkleri gibi ince ayarlar <b>"⚙️ Gelişmiş ayarlar"</b> bölümünde; ihtiyacın yoksa hiç açman gerekmez.</p>
-      <div class="quality-note">
-        <b>Harita kaynağı seçimi</b>
-        <p class="mini-note"><b>Uydu HD</b> varsayılan seçenektir ve desteklenen bölgelerde daha yakından görüntü sunabilir. Görüntü kalitesi ve yakınlaştırma seviyesi bölgeye göre değişebilir. Sonuç istediğin gibi değilse <b>Uydu — standart</b> seçeneğini deneyebilirsin. <b>Topoğrafik</b> görünüm ise yol ve yer adlarını öne çıkarır.</p>
-        <p class="mini-note"><b>3D arazi</b> açıkken yükseklik etkisi görünür; çok yakına inildiğinde sistem performans ve görüntü kararlılığı için bu özelliği otomatik kapatabilir.</p>
-      </div>
+      <p>Eğim, arazi yüksekliği, harita kaynağı (standart uydu / uydu HD / topoğrafik) ve parsel renkleri gibi ince ayarlar <b>"⚙️ Gelişmiş ayarlar"</b> bölümünde; ihtiyacın yoksa hiç açman gerekmez.</p>
       <p><b>✨ Lazer sınır çizimi:</b> Bu seçenek açıkken (varsayılan olarak açık), video başladığında parsel çıplak araziyle başlar; sınır bir <b>ışık huzmesi gibi kenarları dolaşarak çizilir</b> ve dolgu rengi yavaşça belirir. Çizim video bitmeden tamamlanır, böylece son saniyelerde parselin tamamlanmış hâli sunulur. Işının rengi, seçtiğin <b>çizgi rengiyle</b> aynıdır.</p>
+      <p><b>Çizgi stili:</b> Gelişmiş ayarlardaki <b>“Çizgi stili”</b> menüsünden <b>“Düz çizgi”</b> ya da <b>“Kesik kesik ve hareketli”</b> seçebilirsin. Kesikli stilde sınır parçalı çizilir ve video boyunca kesikler parselin etrafında <b>akmaya devam eder</b>; lazer çizimiyle birlikte de, tek başına da çalışır.</p>
     </div></div>
 
-    <div class="step"><div class="no">13</div><div class="body">
+    <div class="step"><div class="no">11</div><div class="body">
       <h3>Hisse / bölüm vurgula (isteğe bağlı)</h3>
-      <p>Parselin içinde belirli bir kısmı öne çıkarmak istersen — örneğin hisseye karşılık gelen fiilî bölümü — <b>"Bölüm Çiz"</b>e bas, haritada köşelere <b>tıklayarak</b> alanı çiz ve <b>çift tıklayarak</b> bitir. Çizdiğin bölüm seçtiğin <b>vurgu renginde</b> gösterilir, alanı (m²) otomatik hesaplanır ve videoda o da <b>ışınla çizilerek</b> belirir. <b>"Vurguyu Temizle"</b> ile silip yeniden çizebilirsin.</p>
+      <p>Parselin içinde belirli bir kısmı öne çıkarmak istersen — örneğin hisseye karşılık gelen fiilî bölümü — <b>"Bölüm çiz"</b>e bas, haritada köşelere <b>tıklayarak</b> alanı çiz ve <b>çift tıklayarak</b> bitir. Çizdiğin bölüm seçtiğin <b>vurgu renginde</b> gösterilir, alanı (m²) otomatik hesaplanır ve videoda o da <b>ışınla çizilerek</b> belirir. <b>"Vurguyu temizle"</b> ile silip yeniden çizebilirsin.</p>
       <div class="callout" style="margin:12px 0 0">
         <h4>ÖNEMLİ</h4>
         <p>Hisseli (müşterek) mülkiyette pay, resmî olarak <b>parselin tamamı üzerindeki bir orandır</b>; tapuda hissenin belirli bir yeri bulunmaz. Bu vurgu yalnızca <b>temsilîdir</b>, fiilî kullanımı anlatmak içindir; resmî sınır veya ifraz niteliği taşımaz.</p>
       </div>
     </div></div>
 
-    <div class="step"><div class="no">14</div><div class="body">
+    <div class="step"><div class="no">12</div><div class="body">
       <h3>Yakındaki ana yolları göster (isteğe bağlı)</h3>
-      <p>Arsanın ana yola yakınlığı satışta güçlü bir argümandır. <b>"Ana yolları göster"</b> kutusunu işaretleyip <b>"Yolları Getir"</b>e bas: parselin çevresindeki otoyol, devlet yolu, ana arter ve bağlantı yolları harita üzerinde <b>saydam ışıklı bant</b> olarak belirir. Arama yarıçapını (600 m / 1,2 km / 2,5 km) ve yol rengini seçebilirsin.</p>
+      <p>Arsanın ana yola yakınlığı satışta güçlü bir argümandır. <b>"Ana yolları göster"</b> kutusunu işaretle: parselin çevresindeki otoyol, devlet yolu, ana arter ve bağlantı yolları harita üzerinde <b>saydam ışıklı bant</b> olarak belirir. Arama yarıçapını (600 m / 1,2 km / 2,5 km) ve yol rengini seçebilirsin.</p>
       <p>Videoda yollar da hareketlidir: çizim, <b>parsele en yakın noktadan başlayıp iki yöne doğru</b> akarak ilerler. Böylece izleyici arsanın yola göre konumunu anında kavrar.</p>
       <div class="callout" style="margin:12px 0 0">
         <h4>BİLGİ</h4>
-        <p>Yol verisi © OpenStreetMap katkıcılarından (ODbL lisansı) alınır ve <b>temsilîdir</b>; resmî yol projesi, kamulaştırma sınırı veya imar bilgisi değildir. Yollar getirilemezse servis yoğun olabilir; birkaç dakika sonra tekrar deneyin veya yarıçapı küçültün.</p>
+        <p>Yol verisi © OpenStreetMap katkıcılarından (ODbL lisansı) alınır ve <b>temsilîdir</b>; resmî yol projesi, kamulaştırma sınırı veya imar bilgisi değildir. Yarıçapı değiştirdiysen ya da yollar gelmediyse <b>"Yolları getir / yenile"</b>ye bas.</p>
       </div>
     </div></div>
 
-    <div class="step"><div class="no">15</div><div class="body">
+    <div class="step"><div class="no">13</div><div class="body">
       <h3>Videoyu kaydet</h3>
-      <p>Önce <b>video süresini</b> seç (15 / 30 / 57 / 90 sn). Ardından <b>"Video formatı (en-boy)"</b> menüsünden paylaşacağın yere göre formatı seç:</p>
+      <p>Önce <b>video süresini</b> seç (15 / 30 / 57 / 90 sn). Ardından <b>"Format"</b> menüsünden paylaşacağın yere göre formatı seç:</p>
       <p>• <b>Yatay 16:9</b> — YouTube ve Sahibinden ilanları için.<br>
       • <b>Dikey 9:16</b> — Instagram Reels ve Story için; video baştan dikey çıkar, kırpmana gerek kalmaz.<br>
       • <b>Kare 1:1</b> — klasik Instagram gönderisi için.</p>
-      <p>Sonra <b>"🎬 Drone Videosunu Oluştur"</b>a bas. Harita seçtiğin orana göre kendini yeniden çerçeveler (kısa bir "Hazırlanıyor" anı), parsele odaklanır ve drone turu seçtiğin hareket tarzına göre otomatik başlar. Süre bitince video, iletişim kartını etkinleştirdiysen eklediğin bilgilerle birlikte <b>MP4</b> formatında bilgisayarına iner ve harita eski haline döner.</p>
-      <div class="quality-note">
-        <b>Video çözünürlüğü otomatik ayarlanır</b>
-        <p class="mini-note">Parsel Tur, bilgisayarın performans profiline ve harita görüntüsünün kaynak boyutuna göre uygun çıktı kalitesini seçer. Koşullar yeterliyse video <b>1080p</b>, değilse daha akıcı ve kararlı kayıt için <b>720p</b> olarak hazırlanır. Bu seçim otomatik yapılır; ayrıca bir çözünürlük ayarı seçmen gerekmez.</p>
-        <p class="mini-note">Daha yüksek çözünürlük tek başına daha fazla arazi detayı anlamına gelmez. Uydu görüntüsünün o bölgedeki mevcut ayrıntısı ve internet bağlantısı da sonucu etkiler.</p>
-      </div>
+      <p>Sonra <b>"🎬 Drone Videosunu Oluştur"</b>a bas. Harita seçtiğin orana göre kendini yeniden çerçeveler (kısa bir "Hazırlanıyor" anı), parsele odaklanır ve drone turu seçtiğin hareket tarzına göre otomatik başlar. Video, eklediğin yazı ve kartlarla birlikte <b>MP4</b> olarak iner ve harita eski haline döner.</p>
+      <p><b>Üretim sürerken:</b> Kalan süre ekranda yazar. Vazgeçersen <b>"İptal et"</b>e bas; yarım dosya inmez. Başka sekmeye geçersen üretim <b>bekler</b>, geri dönünce kaldığı yerden devam eder; en hızlısı sekmeyi açık tutmaktır.</p>
+      <p><b>Video hazır olunca</b> panelde izleyebilir, <b>"Tekrar indir"</b>ebilir, destekleyen cihazlarda <b>"Paylaş"</b> ile doğrudan WhatsApp veya Instagram'a gönderebilirsin. Dosyanın adı da ada/parsele göre verilir.</p>
+      <p><b>Önce görmek istersen</b> <b>"👁 Önizleme"</b>ye bas; tur seçtiğin süre kadar oynar ve kendiliğinden durur.</p>
       <img class="shot" src="adim-5.jpg" alt="Video kaydı"
         onerror="this.outerHTML='&lt;div class=\'shot ph\'&gt;Ekran görüntüsü · adim-5.jpg&lt;/div&gt;'">
     </div></div>
   </div>
 
   <!-- BÖLÜM 3 -->
-  <div class="section" id="paylas">
+  <div class="section">
     <div class="sec-head">
       <span class="badge">Bölüm 3</span>
       <h2>Paylaş</h2>
       <span class="rule"></span>
     </div>
-    <div class="step"><div class="no">16</div><div class="body">
+    <div class="step"><div class="no">14</div><div class="body">
       <h3>Yayınla</h3>
       <p>Videoyu <b>Instagram Reels/Story</b>, <b>Sahibinden ilanı</b> veya WhatsApp durumunda paylaş. Hazır MP4 olduğu için düzenleme gerekmez.</p>
     </div></div>
 
     <div class="callout">
       <h4>İPUCU</h4>
-      <p>En iyi sonuç için güncel Chrome sürümünü kullanan bir bilgisayarda çalışmanı öneririz. Çevre özelliklerini daha iyi göstermek için <b>"Sinematik"</b> video tarzını deneyebilirsin. Harita görüntüsünün yüklenmesi internet hızına ve seçilen bölgedeki veri kapsamına bağlıdır.</p>
+      <p>En iyi sonuç bilgisayar + Chrome'da alınır. Çevre özelliklerini daha iyi göstermek ve sinematik etkiyi artırmak için ilanlarında <b>"Sinematik"</b> video tarzını kullanmanı öneririz.</p>
     </div>
   </div>
 
   <!-- FINAL CTA -->
   <div class="final">
     <h2>Hadi ilk videonu oluştur</h2>
-    <p>Parselini 3D haritada göster, tanıtım videonu hazırla ve ilanlarında kullan.</p>
+    <p>Bir parsel, üç dakika. Arsanı satışa hazır dinamik bir drone videosuyla öne çıkar.</p>
     <a class="btn btn-white" href="index.html">🚁 Aracı Aç</a>
   </div>
 
